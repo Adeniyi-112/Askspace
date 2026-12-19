@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101a35">
-  <meta name="description" content="ASKSPACE Assistant preview. A smarter way to explore questions and ideas.">
-  <title>ASKSPACE AI | Assistant Preview</title>
+  <meta name="description" content="ASKSPACE Assistant. Get help understanding topics and exploring ideas.">
+  <title>ASKSPACE AI | Assistant</title>
   <link rel="stylesheet" href="assistant.css">
 </head>
 <body>
@@ -20,11 +20,11 @@
         <span class="eyebrow">YOUR WORKSPACE</span>
         <h2>Assistant</h2>
       </div>
-      <div class="new-chat"><span>＋</span> New conversation</div>
-      <div class="history-label">RECENT</div>
+      <div class="new-chat" id="newChat"><span>＋</span> New conversation</div>
+      <div class="history-label">ABOUT</div>
       <div class="history-empty">
-        <span class="history-icon">◷</span>
-        <p>Your conversations will appear here when the assistant is available.</p>
+        <span class="history-icon">✦</span>
+        <p>Your assistant is ready to help with learning, explanations and brainstorming.</p>
       </div>
       <div class="side-note">
         <span class="sparkle">✦</span>
@@ -38,54 +38,44 @@
         <div class="assistant-avatar">✦</div>
         <div>
           <h1>ASKSPACE Assistant</h1>
-          <p><span class="status-dot"></span> Preview mode</p>
+          <p><span class="status-dot"></span><span id="connectionLabel">Checking your account…</span></p>
         </div>
-        <span class="preview-tag">PREVIEW</span>
+        <span class="preview-tag" id="modeTag">AI</span>
       </div>
 
-      <div class="chat-content">
-        <div class="welcome-block">
+      <div class="chat-content" id="chatContent">
+        <div class="welcome-block" id="welcomeBlock">
           <div class="welcome-mark">✦</div>
           <span class="eyebrow">WELCOME TO ASKSPACE AI</span>
           <h2>A little help for<br><span>big questions.</span></h2>
-          <p>Your future AI companion for learning, brainstorming and understanding new ideas.</p>
+          <p>Ask about a topic, explore an idea or get a clear step-by-step explanation.</p>
         </div>
 
-        <div class="notice" role="status">
+        <div class="notice" id="accountNotice" role="status">
           <span class="notice-icon">i</span>
           <div>
-            <strong>AI connection is not active yet</strong>
-            <p>This is the interface preview. The assistant will become available after a suitable AI service is approved and securely connected.</p>
+            <strong>Log in to start chatting</strong>
+            <p>Sign in to your ASKSPACE account first, then return here. Your API key stays on the server and is never placed in this page.</p>
+            <a href="index.html" class="notice-link">Go to ASKSPACE login →</a>
           </div>
         </div>
 
-        <div class="suggestion-heading">WHAT YOU'LL BE ABLE TO DO</div>
-        <div class="suggestion-grid">
-          <article class="suggestion-card">
-            <span class="suggestion-icon">⌕</span>
-            <h3>Understand topics</h3>
-            <p>Break down difficult ideas into clear explanations.</p>
-          </article>
-          <article class="suggestion-card">
-            <span class="suggestion-icon">✎</span>
-            <h3>Improve your ideas</h3>
-            <p>Plan projects, organise thoughts and brainstorm.</p>
-          </article>
-          <article class="suggestion-card">
-            <span class="suggestion-icon">▤</span>
-            <h3>Learn step by step</h3>
-            <p>Explore concepts with simple, structured guidance.</p>
-          </article>
+        <div class="suggestion-grid" id="suggestions">
+          <button class="suggestion-card" type="button" data-prompt="Explain photosynthesis in simple steps."><span class="suggestion-icon">⌕</span><strong>Understand a topic</strong><small>Break down difficult ideas.</small></button>
+          <button class="suggestion-card" type="button" data-prompt="Help me brainstorm a useful website project idea."><span class="suggestion-icon">✎</span><strong>Brainstorm ideas</strong><small>Plan projects and explore options.</small></button>
+          <button class="suggestion-card" type="button" data-prompt="Teach me a new concept step by step."><span class="suggestion-icon">▤</span><strong>Learn step by step</strong><small>Get clear, structured guidance.</small></button>
         </div>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
       </div>
 
       <form class="composer" id="chatForm">
-        <textarea id="messageInput" rows="1" placeholder="AI chat is not available in preview mode" disabled aria-label="Message"></textarea>
-        <button type="submit" disabled aria-label="Send message">↑</button>
-        <p>Preview only · No messages are sent or stored.</p>
+        <textarea id="messageInput" rows="1" maxlength="2500" placeholder="Ask ASKSPACE Assistant…" aria-label="Message" disabled></textarea>
+        <button type="submit" id="sendButton" disabled aria-label="Send message">↑</button>
+        <p id="composerHint">Sign in to ASKSPACE to use the assistant.</p>
       </form>
     </section>
   </main>
-  <script src="assistant.js"></script>
+  <script type="module" src="assistant.js"></script>
 </body>
 </html>
