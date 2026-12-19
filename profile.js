@@ -119,6 +119,15 @@ followButton.addEventListener("click", async () => {
         followingUid: viewedUid,
         createdAt: Date.now()
       });
+      await setDoc(doc(db, "notifications", "follow_" + followId), {
+        recipientUid: viewedUid,
+        actorUid: user.uid,
+        actorName: user.displayName || "An ASKSPACE member",
+        type: "follow",
+        message: (user.displayName || "Someone") + " started following you.",
+        createdAt: Date.now(),
+        read: false
+      });
       followButton.textContent = "Following";
       followButton.classList.add("following");
     }
