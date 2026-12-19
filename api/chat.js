@@ -1,0 +1,106 @@
+// Vercel serverless endpoint for ASKSPACE Assistant.
+// Required Vercel environment variable: GEMINI_API_KEY
+// Firebase ID tokens are verified before any Gemini request is made.
+
+const FIREBASE_API_KEY = "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls";
+const ALLOWED_ORIGIN = "https://askspace-blond.vercel.app";
+const MODEL = "gemini-2.5-flash";
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed." });
+  }
+
+  const origin = req.headers.origin;
+  if (origin && origin !== ALLOWED_ORIGIN) {
+    return res.status(403).json({ error: "Request origin not allowed." });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(503).json({ error: "The AI service is not configured yet." });
+  }
+
+  try {
+    const { idToken, messages } = req.body || {};
+    if (typeof idToken !== "string" || idToken.length < 20) {
+      return res.status(401).json({ error: "Please log in to ASKSPACE first." });
+    }
+
+    // Verify the Firebase sign-in token with Google's Identity Toolkit.
+    const verifyResponse = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken })
+      }
+    );
+
+    if (!verifyResponse.ok) {
+      return res.status(401).json({ error: "Your session could not be verified. Please log in again." });
+    }
+
+    if (!Array.isArray(messages) || messages.length < 1 || messages.length > 12) {
+      return res.status(400).json({ error: "Send between 1 and 12 recent messages." });
+    }
+
+    const contents = [];
+    for (const message of messages) {
+      if (!message || !["user", "model"].includes(message.role) ||
+          typeof message.text !== "string" || !message.text.trim() ||
+          message.text.length > 2500) {
+        return res.status(400).json({ error: "One of the messages is invalid or too long." });
+      }
+      contents.push({
+        role: message.role,
+        parts: [{ text: message.text.trim() }]
+      });
+    }
+
+    const geminiResponse = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: "You are ASKSPACE Assistant, a helpful and age-appropriate learning companion for a public community that may include users under 18. Be respectful, clear, and encouraging. Use simple explanations when helpful. Do not request personal contact details, precise location, passwords, or other sensitive information. Do not provide sexual content, instructions for dangerous activities, self-harm details, or help breaking laws. For urgent safety concerns, encourage the user to contact a trusted adult or local emergency support. Be honest when you are unsure. Keep answers focused and useful."
+            }]
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 700
+          }
+        })
+      }
+    );
+
+    const result = await geminiResponse.json();
+    if (!geminiResponse.ok) {
+      console.error("Gemini API error:", result?.error?.status || geminiResponse.status);
+      return res.status(502).json({ error: "The AI service could not respond just now. Please try again later." });
+    }
+
+    const answer = result?.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
+
+    if (!answer) {
+      return res.status(502).json({ error: "The AI did not return a text response. Please try again." });
+    }
+
+    return res.status(200).json({ answer });
+  } catch (error) {
+    console.error("ASKSPACE assistant error:", error?.message || "Unknown error");
+    return res.status(500).json({ error: "Something went wrong. Please try again." });
+  }
+}
