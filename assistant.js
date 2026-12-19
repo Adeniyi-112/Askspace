@@ -79,6 +79,8 @@ async function loadCloudHistory() {
     const cloudItems = snapshot.docs.map(entry => { const data = entry.data(); return { id: data.chatId, title: data.title || "New conversation", messages: Array.isArray(data.messages) ? data.messages : [], updatedAt: Number(data.updatedAt) || 0 }; }).filter(item => typeof item.id === "string");
     const merged = new Map(conversations.map(item => [item.id, item]));
     cloudItems.forEach(item => { const local = merged.get(item.id); if (!local || item.updatedAt >= (Number(local.updatedAt) || 0)) merged.set(item.id, item); });
+    const cloudIds = new Set(cloudItems.map(item => item.id));
+    conversations.forEach(item => { if (!cloudIds.has(item.id)) syncChatToCloud(item).catch(error => console.error("Local history migration failed:", error)); });
     conversations = Array.from(merged.values()).sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 30);
     persistHistory(); renderHistory();
     if (activeConversationId) { const active = conversations.find(item => item.id === activeConversationId); if (active) { conversation = active.messages.slice(-40); renderMessages(); } }
