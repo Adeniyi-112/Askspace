@@ -142,6 +142,29 @@
     </div>
   </div>
 
+
+  <!-- Answers modal -->
+  <div class="modal-overlay" id="answersModal" aria-hidden="true">
+    <div class="auth-modal answers-modal" role="dialog" aria-modal="true" aria-labelledby="answersQuestionTitle">
+      <button class="close-modal" id="closeAnswersModal" aria-label="Close">&times;</button>
+      <span class="eyebrow">COMMUNITY ANSWERS</span>
+      <h2 id="answersQuestionTitle">Question</h2>
+      <p class="answers-question-body" id="answersQuestionBody"></p>
+      <div class="answers-list" id="answersList" aria-live="polite"></div>
+      <div class="answer-compose">
+        <h3>Share your answer</h3>
+        <form id="answerForm">
+          <div class="form-field">
+            <label for="answerInput">Your answer</label>
+            <textarea id="answerInput" rows="4" maxlength="3000" placeholder="Write a helpful answer..." required></textarea>
+          </div>
+          <p class="auth-message" id="answerMessage" role="status"></p>
+          <button type="submit" class="auth-submit" id="answerSubmit">Post answer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="script.js"></script>
 </body>
 </html>
