@@ -20,6 +20,7 @@ import {
   orderBy,
   onSnapshot,
   getDocs,
+  getDoc,
   where
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -443,13 +444,30 @@ answerForm.addEventListener("submit", async event => {
   answerMessage.textContent = "";
 
   try {
-    await addDoc(collection(db, "answers"), {
+    const answerRef = await addDoc(collection(db, "answers"), {
       questionId: activeQuestionId,
       body,
       userId: currentUser.uid,
       author: currentUser.displayName || "ASKSPACE member",
       createdAt: serverTimestamp()
     });
+
+    const questionSnapshot = await getDoc(doc(db, "questions", activeQuestionId));
+    if (questionSnapshot.exists()) {
+      const questionOwner = questionSnapshot.data().userId;
+      if (questionOwner && questionOwner !== currentUser.uid) {
+        await setDoc(doc(db, "notifications", "answer_" + answerRef.id), {
+          recipientUid: questionOwner,
+          actorUid: currentUser.uid,
+          actorName: currentUser.displayName || "An ASKSPACE member",
+          type: "answer",
+          message: (currentUser.displayName || "Someone") + " answered your question: " + (questionSnapshot.data().title || "your question"),
+          targetId: activeQuestionId,
+          createdAt: Date.now(),
+          read: false
+        });
+      }
+    }
     answerForm.reset();
     const questionTitle = answersQuestionTitle.textContent;
     const questionBody = answersQuestionBody.textContent;
