@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a35">
+  <title>ASKSPACE Admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="admin-topbar">
+    <a class="brand" href="index.html">ASK<span>SPACE</span> <small>ADMIN</small></a>
+    <a href="index.html">View website ↗</a>
+  </header>
+  <main class="admin-wrap">
+    <section class="login-card" id="loginPanel">
+      <p class="eyebrow">PRIVATE ADMIN AREA</p>
+      <h1>Admin sign in</h1>
+      <p>Sign in with the authorized administrator account.</p>
+      <form id="adminLoginForm">
+        <label for="adminEmail">Email</label>
+        <input id="adminEmail" type="email" autocomplete="username" required>
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required>
+        <p class="status" id="loginStatus" role="status"></p>
+        <button type="submit" id="loginButton">Sign in</button>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="welcome-row">
+        <div><p class="eyebrow">CONTROL CENTRE</p><h1>Admin dashboard</h1><p id="adminIdentity"></p></div>
+        <button class="secondary" id="logoutButton">Log out</button>
+      </div>
+      <p class="status" id="dashboardStatus" role="status">Loading dashboard…</p>
+      <div class="stats">
+        <article><span>Members</span><strong id="userCount">—</strong></article>
+        <article><span>Questions</span><strong id="questionCount">—</strong></article>
+        <article><span>Answers</span><strong id="answerCount">—</strong></article>
+      </div>
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Questions</h2></div><button class="secondary" id="refreshButton">Refresh</button></div>
+        <div id="questionsList" class="record-list"></div>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">COMMUNITY</p><h2>Recent answers</h2>
+        <div id="answersList" class="record-list"></div>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">ACCOUNTS</p><h2>Registered members</h2>
+        <div id="usersList" class="record-list"></div>
+      </section>
+      <p class="footnote">Admin access is checked using the signed-in Firebase account email and Firestore security rules.</p>
+    </section>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
