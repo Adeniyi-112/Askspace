@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls",
@@ -34,7 +34,9 @@ const profileModal = document.getElementById("profileModal");
 const profileClose = document.getElementById("profileClose");
 const profileForm = document.getElementById("profileForm");
 const profileName = document.getElementById("profileName");
-const profilePhoto = document.getElementById("profilePhoto");
+const profilePhotoFile = document.getElementById("profilePhotoFile");
+const userProfiles = collection(db, "userProfiles");
+let selectedPhotoData = "";
 const profileEmail = document.getElementById("profileEmail");
 const profilePreview = document.getElementById("profilePreview");
 const profileMini = document.getElementById("profileMini");
@@ -57,8 +59,9 @@ function paintProfileAvatar(container, name, photoURL) {
 
 function refreshProfileUI(user) {
   const name = user?.displayName || "ASKSPACE member";
-  paintProfileAvatar(profileMini, name, user?.photoURL || "");
-  paintProfileAvatar(profilePreview, name, user?.photoURL || "");
+  const photo = selectedPhotoData || user?.photoURL || "";
+  paintProfileAvatar(profileMini, name, photo);
+  paintProfileAvatar(profilePreview, name, photo);
   profileEmail.textContent = user?.email || "";
   profileOpen.disabled = !user;
 }
@@ -66,7 +69,8 @@ function refreshProfileUI(user) {
 function openProfile() {
   if (!currentUser) return;
   profileName.value = currentUser.displayName || "";
-  profilePhoto.value = currentUser.photoURL || "";
+  selectedPhotoData = currentProfilePhoto || currentUser.photoURL || "";
+  profilePhotoFile.value = "";
   profileMessage.textContent = "";
   refreshProfileUI(currentUser);
   profileModal.classList.add("open");
@@ -79,20 +83,57 @@ function closeProfile() {
 profileOpen.addEventListener("click", openProfile);
 profileClose.addEventListener("click", closeProfile);
 profileModal.addEventListener("click", event => { if (event.target === profileModal) closeProfile(); });
-profilePhoto.addEventListener("input", () => paintProfileAvatar(profilePreview, profileName.value, profilePhoto.value.trim()));
-profileName.addEventListener("input", () => paintProfileAvatar(profilePreview, profileName.value, profilePhoto.value.trim()));
+profilePhotoFile.addEventListener("change", async () => {
+  const file = profilePhotoFile.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { profileMessage.textContent = "Please choose an image file."; return; }
+  if (file.size > 8 * 1024 * 1024) { profileMessage.textContent = "Choose an image smaller than 8 MB."; return; }
+  try {
+    selectedPhotoData = await compressProfileImage(file);
+    paintProfileAvatar(profilePreview, profileName.value, selectedPhotoData);
+  } catch (error) {
+    profileMessage.textContent = "Could not read that image. Try another one.";
+  }
+});
+profileName.addEventListener("input", () => paintProfileAvatar(profilePreview, profileName.value, selectedPhotoData));
+function compressProfileImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = reject;
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 320 / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 profileForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (!currentUser) return;
   const displayName = profileName.value.trim();
-  const photoURL = profilePhoto.value.trim();
   if (!displayName) { profileMessage.textContent = "Please enter a display name."; return; }
-  if (photoURL && (!/^https:\/\//i.test(photoURL))) { profileMessage.textContent = "The picture link must begin with https://."; return; }
   profileSave.disabled = true;
   profileSave.textContent = "Saving…";
   profileMessage.textContent = "";
   try {
-    await updateProfile(currentUser, { displayName, photoURL: photoURL || null });
+    await setDoc(doc(db, "userProfiles", currentUser.uid), {
+      uid: currentUser.uid,
+      displayName,
+      photoData: selectedPhotoData || "",
+      updatedAt: Date.now()
+    });
+    await updateProfile(currentUser, { displayName });
+    currentProfilePhoto = selectedPhotoData;
     await currentUser.reload();
     currentUser = auth.currentUser;
     refreshProfileUI(currentUser);
@@ -124,6 +165,7 @@ applyTheme(savedTheme);
 themeToggle.addEventListener("click", () => applyTheme(document.body.classList.contains("dark-theme") ? "light" : "dark"));
 
 let currentUser = null;
+let currentProfilePhoto = "";
 let conversation = [];
 let conversations = [];
 let activeConversationId = null;
@@ -366,12 +408,27 @@ async function sendMessage(text) {
 onAuthStateChanged(auth, user => {
   currentUser = user;
   if (user) {
+    currentProfilePhoto = "";
+    getDoc(doc(db, "userProfiles", user.uid)).then(profileDoc => {
+      if (auth.currentUser?.uid !== user.uid) return;
+      if (profileDoc.exists()) {
+        const profile = profileDoc.data();
+        currentProfilePhoto = typeof profile.photoData === "string" ? profile.photoData : "";
+        if (profile.displayName && profile.displayName !== user.displayName) {
+          updateProfile(user, { displayName: profile.displayName }).catch(console.error);
+        }
+      }
+      selectedPhotoData = currentProfilePhoto;
+      refreshProfileUI(user);
+    }).catch(error => console.error("Profile load failed:", error));
     refreshProfileUI(user);
     connectionLabel.textContent = "Signed in · Ready";
     loadHistory();
     setEnabled(true);
     loadCloudHistory();
   } else {
+    currentProfilePhoto = "";
+    selectedPhotoData = "";
     refreshProfileUI(null);
     closeProfile();
     connectionLabel.textContent = "Sign-in required";
