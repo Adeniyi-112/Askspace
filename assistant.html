@@ -85,9 +85,9 @@
       <form id="profileForm">
         <label for="profileName">Display name</label>
         <input id="profileName" type="text" maxlength="40" required placeholder="Your name">
-        <label for="profilePhoto">Profile picture link</label>
-        <input id="profilePhoto" type="url" maxlength="500" placeholder="https://example.com/photo.jpg">
-        <small>Use a public image link beginning with https://. Image uploads are not enabled yet.</small>
+        <label for="profilePhotoFile">Choose a profile picture</label>
+        <input id="profilePhotoFile" type="file" accept="image/*">
+        <small>Choose an image from your phone. It will be resized before saving.</small>
         <p class="profile-message" id="profileMessage" role="status"></p>
         <button class="profile-save" id="profileSave" type="submit">Save profile</button>
       </form>
