@@ -25,6 +25,21 @@ const suggestions = document.getElementById("suggestions");
 const newChatButton = document.getElementById("newChat");
 const historyList = document.getElementById("historyList");
 const historyEmpty = document.getElementById("historyEmpty");
+const themeToggle = document.getElementById("themeToggle");
+
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  document.body.classList.toggle("dark-theme", dark);
+  themeToggle.textContent = dark ? "☀ Light" : "☾ Dark";
+  themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1120" : "#101a35");
+  try { localStorage.setItem("askspace_ai_theme", dark ? "dark" : "light"); } catch {}
+}
+
+let savedTheme = "light";
+try { savedTheme = localStorage.getItem("askspace_ai_theme") || "light"; } catch {}
+applyTheme(savedTheme);
+themeToggle.addEventListener("click", () => applyTheme(document.body.classList.contains("dark-theme") ? "light" : "dark"));
 
 let currentUser = null;
 let conversation = [];
