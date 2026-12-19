@@ -23,17 +23,65 @@ const composerHint = document.getElementById("composerHint");
 const welcomeBlock = document.getElementById("welcomeBlock");
 const suggestions = document.getElementById("suggestions");
 const newChatButton = document.getElementById("newChat");
+const historyList = document.getElementById("historyList");
+const historyEmpty = document.getElementById("historyEmpty");
 
 let currentUser = null;
 let conversation = [];
+let conversations = [];
+let activeConversationId = null;
 let busy = false;
 
-function setEnabled(enabled) {
-  input.disabled = !enabled || busy;
-  sendButton.disabled = !enabled || busy;
-  composerHint.textContent = busy ? "ASKSPACE Assistant is thinking…" :
-    enabled ? "AI responses may make mistakes. Don't share private information." :
-    "Sign in to ASKSPACE to use the assistant.";
+function storageKey() {
+  return currentUser ? `askspace_ai_history_${currentUser.uid}` : null;
+}
+
+function loadHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey()) || "[]");
+    conversations = Array.isArray(saved) ? saved.filter(item =>
+      item && typeof item.id === "string" && Array.isArray(item.messages)
+    ) : [];
+  } catch {
+    conversations = [];
+  }
+  renderHistory();
+}
+
+function saveHistory() {
+  if (!currentUser || !activeConversationId) return;
+  const item = conversations.find(chat => chat.id === activeConversationId);
+  if (!item) return;
+  item.messages = conversation.slice(-40);
+  item.updatedAt = Date.now();
+  conversations.sort((a, b) => b.updatedAt - a.updatedAt);
+  conversations = conversations.slice(0, 30);
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify(conversations));
+  } catch {
+    composerHint.textContent = "Chat history could not be saved on this device. You can still chat.";
+  }
+  renderHistory();
+}
+
+function renderHistory() {
+  historyList.replaceChildren();
+  historyEmpty.hidden = conversations.length > 0;
+  conversations.forEach(chat => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "history-item" + (chat.id === activeConversationId ? " active" : "");
+    button.textContent = chat.title || "New conversation";
+    button.title = button.textContent;
+    button.addEventListener("click", () => openConversation(chat.id));
+    historyList.appendChild(button);
+  });
+}
+
+function showConversationView(hasMessages) {
+  welcomeBlock.hidden = hasMessages;
+  suggestions.hidden = hasMessages;
+  notice.hidden = Boolean(currentUser) || hasMessages;
 }
 
 function addMessage(role, text) {
@@ -49,15 +97,60 @@ function addMessage(role, text) {
   item.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
+function renderMessages() {
+  messagesEl.replaceChildren();
+  conversation.forEach(message => addMessage(message.role, message.text));
+  showConversationView(conversation.length > 0);
+  renderHistory();
+}
+
+function openConversation(id) {
+  const selected = conversations.find(chat => chat.id === id);
+  if (!selected) return;
+  activeConversationId = id;
+  conversation = selected.messages.slice(-40);
+  renderMessages();
+}
+
+function startNewConversation() {
+  activeConversationId = null;
+  conversation = [];
+  messagesEl.replaceChildren();
+  showConversationView(false);
+  input.value = "";
+  renderHistory();
+  input.focus();
+}
+
+function ensureConversation(text) {
+  if (activeConversationId) return;
+  activeConversationId = `chat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  conversations.unshift({
+    id: activeConversationId,
+    title: text.slice(0, 42) + (text.length > 42 ? "…" : ""),
+    updatedAt: Date.now(),
+    messages: []
+  });
+}
+
+function setEnabled(enabled) {
+  input.disabled = !enabled || busy;
+  sendButton.disabled = !enabled || busy;
+  newChatButton.disabled = !enabled || busy;
+  composerHint.textContent = busy ? "ASKSPACE Assistant is thinking…" :
+    enabled ? "Chat history is saved on this device. Don't share private information." :
+    "Sign in to ASKSPACE to use the assistant.";
+}
+
 async function sendMessage(text) {
   const clean = text.trim();
   if (!clean || !currentUser || busy) return;
 
-  welcomeBlock.hidden = true;
-  suggestions.hidden = true;
-  notice.hidden = true;
+  ensureConversation(clean);
+  showConversationView(true);
   conversation.push({ role: "user", text: clean });
   addMessage("user", clean);
+  saveHistory();
   input.value = "";
   busy = true;
   setEnabled(true);
@@ -73,8 +166,12 @@ async function sendMessage(text) {
     if (!response.ok) throw new Error(data.error || "The assistant could not respond.");
     conversation.push({ role: "model", text: data.answer });
     addMessage("model", data.answer);
+    saveHistory();
   } catch (error) {
-    addMessage("model", error.message || "Something went wrong. Please try again.");
+    const errorText = error.message || "Something went wrong. Please try again.";
+    addMessage("model", errorText);
+    conversation.push({ role: "model", text: errorText });
+    saveHistory();
   } finally {
     busy = false;
     setEnabled(Boolean(currentUser));
@@ -86,10 +183,14 @@ onAuthStateChanged(auth, user => {
   currentUser = user;
   if (user) {
     connectionLabel.textContent = "Signed in · Ready";
-    notice.hidden = true;
+    loadHistory();
     setEnabled(true);
   } else {
     connectionLabel.textContent = "Sign-in required";
+    conversations = [];
+    activeConversationId = null;
+    conversation = [];
+    renderHistory();
     notice.hidden = false;
     setEnabled(false);
   }
@@ -105,14 +206,7 @@ suggestions.addEventListener("click", event => {
   if (button && currentUser) sendMessage(button.dataset.prompt);
 });
 
-newChatButton.addEventListener("click", () => {
-  conversation = [];
-  messagesEl.replaceChildren();
-  welcomeBlock.hidden = false;
-  suggestions.hidden = false;
-  notice.hidden = !currentUser;
-  input.value = "";
-});
+newChatButton.addEventListener("click", startNewConversation);
 
 input.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) {
