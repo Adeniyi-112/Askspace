@@ -48,6 +48,15 @@ function loadHistory() {
   renderHistory();
 }
 
+function persistHistory() {
+  if (!currentUser) return;
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify(conversations));
+  } catch {
+    composerHint.textContent = "Chat history could not be saved on this device. You can still chat.";
+  }
+}
+
 function saveHistory() {
   if (!currentUser || !activeConversationId) return;
   const item = conversations.find(chat => chat.id === activeConversationId);
@@ -56,11 +65,38 @@ function saveHistory() {
   item.updatedAt = Date.now();
   conversations.sort((a, b) => b.updatedAt - a.updatedAt);
   conversations = conversations.slice(0, 30);
-  try {
-    localStorage.setItem(storageKey(), JSON.stringify(conversations));
-  } catch {
-    composerHint.textContent = "Chat history could not be saved on this device. You can still chat.";
+  persistHistory();
+  renderHistory();
+}
+
+function renameConversation(id) {
+  const chat = conversations.find(item => item.id === id);
+  if (!chat) return;
+  const nextTitle = window.prompt("Enter a new name for this conversation:", chat.title || "New conversation");
+  if (nextTitle === null) return;
+  const cleanTitle = nextTitle.trim().slice(0, 60);
+  if (!cleanTitle) {
+    window.alert("Please enter a name.");
+    return;
   }
+  chat.title = cleanTitle;
+  persistHistory();
+  renderHistory();
+}
+
+function deleteConversation(id) {
+  const chat = conversations.find(item => item.id === id);
+  if (!chat) return;
+  if (!window.confirm(`Delete "${chat.title || "this conversation"}"? This cannot be undone.`)) return;
+  conversations = conversations.filter(item => item.id !== id);
+  if (activeConversationId === id) {
+    activeConversationId = null;
+    conversation = [];
+    messagesEl.replaceChildren();
+    input.value = "";
+    showConversationView(false);
+  }
+  persistHistory();
   renderHistory();
 }
 
@@ -68,13 +104,36 @@ function renderHistory() {
   historyList.replaceChildren();
   historyEmpty.hidden = conversations.length > 0;
   conversations.forEach(chat => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "history-item" + (chat.id === activeConversationId ? " active" : "");
-    button.textContent = chat.title || "New conversation";
-    button.title = button.textContent;
-    button.addEventListener("click", () => openConversation(chat.id));
-    historyList.appendChild(button);
+    const row = document.createElement("div");
+    row.className = "history-row" + (chat.id === activeConversationId ? " active" : "");
+
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "history-item";
+    openButton.textContent = chat.title || "New conversation";
+    openButton.title = openButton.textContent;
+    openButton.addEventListener("click", () => openConversation(chat.id));
+
+    const actions = document.createElement("div");
+    actions.className = "history-actions";
+
+    const renameButton = document.createElement("button");
+    renameButton.type = "button";
+    renameButton.className = "history-action";
+    renameButton.textContent = "Rename";
+    renameButton.setAttribute("aria-label", `Rename ${chat.title || "conversation"}`);
+    renameButton.addEventListener("click", () => renameConversation(chat.id));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "history-action delete";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", `Delete ${chat.title || "conversation"}`);
+    deleteButton.addEventListener("click", () => deleteConversation(chat.id));
+
+    actions.append(renameButton, deleteButton);
+    row.append(openButton, actions);
+    historyList.appendChild(row);
   });
 }
 
