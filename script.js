@@ -334,9 +334,15 @@ function createQuestionCard(question, questionId) {
   const footer = document.createElement("div");
   footer.className = "question-card-footer";
 
-  const author = document.createElement("span");
+  const author = document.createElement("a");
   author.className = "question-author";
   author.textContent = "Asked by " + (question.author || "ASKSPACE member");
+  if (question.userId) {
+    author.href = "profile.html?uid=" + encodeURIComponent(question.userId);
+    author.title = "View this member profile and follow them";
+  } else {
+    author.removeAttribute("href");
+  }
 
   const answerButton = document.createElement("button");
   answerButton.type = "button";
