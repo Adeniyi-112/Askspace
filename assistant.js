@@ -110,7 +110,9 @@ function compressProfileImage(file) {
         canvas.height = Math.max(1, Math.round(image.height * scale));
         const context = canvas.getContext("2d");
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.72));
+        const compressed = canvas.toDataURL("image/jpeg", 0.72);
+        if (compressed.length > 850000) { reject(new Error("Image is too large after compression.")); return; }
+        resolve(compressed);
       };
       image.src = reader.result;
     };
