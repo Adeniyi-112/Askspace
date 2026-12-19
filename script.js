@@ -18,7 +18,9 @@ import {
   addDoc,
   query,
   orderBy,
-  onSnapshot
+  onSnapshot,
+  getDocs,
+  where
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // FIREBASE CONFIGURATION
@@ -63,6 +65,17 @@ const questionTopicInput = document.getElementById("questionTopic");
 const questionMessage = document.getElementById("questionMessage");
 const questionSubmit = document.getElementById("questionSubmit");
 const questionList = document.getElementById("questionList");
+const answersModal = document.getElementById("answersModal");
+const closeAnswersModal = document.getElementById("closeAnswersModal");
+const answersQuestionTitle = document.getElementById("answersQuestionTitle");
+const answersQuestionBody = document.getElementById("answersQuestionBody");
+const answersList = document.getElementById("answersList");
+const answerForm = document.getElementById("answerForm");
+const answerInput = document.getElementById("answerInput");
+const answerMessage = document.getElementById("answerMessage");
+const answerSubmit = document.getElementById("answerSubmit");
+
+let activeQuestionId = null;
 
 let authMode = "login";
 let currentUser = null;
@@ -96,8 +109,9 @@ function openQuestionModal() {
 
 closeModal.addEventListener("click", () => hideModal(authModal));
 closeQuestionModal.addEventListener("click", () => hideModal(questionModal));
+closeAnswersModal.addEventListener("click", () => hideModal(answersModal));
 
-[authModal, questionModal].forEach(modal => {
+[authModal, questionModal, answersModal].forEach(modal => {
   modal.addEventListener("click", event => {
     if (event.target === modal) hideModal(modal);
   });
@@ -293,7 +307,7 @@ function formatQuestionDate(timestamp) {
 }
 
 // BUILD QUESTION CARDS SAFELY (using textContent, not HTML from users)
-function createQuestionCard(question) {
+function createQuestionCard(question, questionId) {
   const card = document.createElement("article");
   card.className = "question-card";
 
@@ -323,10 +337,131 @@ function createQuestionCard(question) {
   author.className = "question-author";
   author.textContent = "Asked by " + (question.author || "ASKSPACE member");
 
-  footer.append(author);
+  const answerButton = document.createElement("button");
+  answerButton.type = "button";
+  answerButton.className = "answer-open-btn";
+  answerButton.textContent = "View answers / Answer";
+  answerButton.addEventListener("click", () => openAnswers(questionId, question));
+
+  footer.append(author, answerButton);
   card.append(top, title, body, footer);
   return card;
 }
+
+function formatAnswerDate(timestamp) {
+  if (!timestamp || typeof timestamp.toDate !== "function") return "Just now";
+  return timestamp.toDate().toLocaleString(undefined, {
+    day: "numeric", month: "short", year: "numeric",
+    hour: "numeric", minute: "2-digit"
+  });
+}
+
+async function openAnswers(questionId, question) {
+  activeQuestionId = questionId;
+  answersQuestionTitle.textContent = question.title || "Question";
+  answersQuestionBody.textContent = question.body || "";
+  answerMessage.textContent = "";
+  answerMessage.className = "auth-message";
+  answerForm.reset();
+  answersList.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.className = "answers-empty";
+  loading.textContent = "Loading answers...";
+  answersList.append(loading);
+  showModal(answersModal);
+
+  try {
+    const answerQuery = query(
+      collection(db, "answers"),
+      where("questionId", "==", questionId)
+    );
+    const answerSnapshot = await getDocs(answerQuery);
+    answersList.replaceChildren();
+
+    if (answerSnapshot.empty) {
+      const empty = document.createElement("p");
+      empty.className = "answers-empty";
+      empty.textContent = "No answers yet. Be the first to help.";
+      answersList.append(empty);
+      return;
+    }
+
+    const answerDocs = answerSnapshot.docs.slice().sort((a, b) => {
+      const aTime = a.data().createdAt?.toMillis?.() || 0;
+      const bTime = b.data().createdAt?.toMillis?.() || 0;
+      return aTime - bTime;
+    });
+
+    answerDocs.forEach(answerDoc => {
+      const answer = answerDoc.data();
+      const item = document.createElement("article");
+      item.className = "answer-card";
+
+      const meta = document.createElement("div");
+      meta.className = "answer-meta";
+      const author = document.createElement("strong");
+      author.textContent = answer.author || "ASKSPACE member";
+      const date = document.createElement("span");
+      date.textContent = formatAnswerDate(answer.createdAt);
+      meta.append(author, date);
+
+      const content = document.createElement("p");
+      content.textContent = answer.body || "";
+      item.append(meta, content);
+      answersList.append(item);
+    });
+  } catch (error) {
+    console.error("Answers loading error:", error);
+    answersList.replaceChildren();
+    const failed = document.createElement("p");
+    failed.className = "answers-empty";
+    failed.textContent = "Could not load answers. Please try again.";
+    answersList.append(failed);
+  }
+}
+
+answerForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser) {
+    hideModal(answersModal);
+    openAuthModal("login");
+    answerMessage.textContent = "Please log in to answer this question.";
+    return;
+  }
+
+  const body = answerInput.value.trim();
+  if (body.length < 2) {
+    answerMessage.textContent = "Please write a little more before posting.";
+    return;
+  }
+  if (!activeQuestionId) return;
+
+  answerSubmit.disabled = true;
+  answerSubmit.textContent = "Posting...";
+  answerMessage.textContent = "";
+
+  try {
+    await addDoc(collection(db, "answers"), {
+      questionId: activeQuestionId,
+      body,
+      userId: currentUser.uid,
+      author: currentUser.displayName || "ASKSPACE member",
+      createdAt: serverTimestamp()
+    });
+    answerForm.reset();
+    const questionTitle = answersQuestionTitle.textContent;
+    const questionBody = answersQuestionBody.textContent;
+    await openAnswers(activeQuestionId, { title: questionTitle, body: questionBody });
+  } catch (error) {
+    console.error("Answer publishing error:", error);
+    answerMessage.textContent = getErrorMessage(error);
+  } finally {
+    answerSubmit.disabled = false;
+    answerSubmit.textContent = "Post answer";
+  }
+});
 
 // LIVE QUESTION FEED
 const questionsQuery = query(collection(db, "questions"), orderBy("createdAt", "desc"));
@@ -354,7 +489,7 @@ onSnapshot(questionsQuery, snapshot => {
   }
 
   snapshot.forEach(questionDoc => {
-    questionList.append(createQuestionCard(questionDoc.data()));
+    questionList.append(createQuestionCard(questionDoc.data(), questionDoc.id));
   });
 }, error => {
   console.error("Question feed error:", error);
