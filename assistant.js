@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -29,6 +29,85 @@ const newChatButton = document.getElementById("newChat");
 const historyList = document.getElementById("historyList");
 const historyEmpty = document.getElementById("historyEmpty");
 const themeToggle = document.getElementById("themeToggle");
+const profileOpen = document.getElementById("profileOpen");
+const profileModal = document.getElementById("profileModal");
+const profileClose = document.getElementById("profileClose");
+const profileForm = document.getElementById("profileForm");
+const profileName = document.getElementById("profileName");
+const profilePhoto = document.getElementById("profilePhoto");
+const profileEmail = document.getElementById("profileEmail");
+const profilePreview = document.getElementById("profilePreview");
+const profileMini = document.getElementById("profileMini");
+const profileMessage = document.getElementById("profileMessage");
+const profileSave = document.getElementById("profileSave");
+
+function paintProfileAvatar(container, name, photoURL) {
+  container.replaceChildren();
+  if (photoURL) {
+    const image = document.createElement("img");
+    image.src = photoURL;
+    image.alt = "Profile picture";
+    image.referrerPolicy = "no-referrer";
+    image.onerror = () => { container.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?"; };
+    container.append(image);
+  } else {
+    container.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
+  }
+}
+
+function refreshProfileUI(user) {
+  const name = user?.displayName || "ASKSPACE member";
+  paintProfileAvatar(profileMini, name, user?.photoURL || "");
+  paintProfileAvatar(profilePreview, name, user?.photoURL || "");
+  profileEmail.textContent = user?.email || "";
+  profileOpen.disabled = !user;
+}
+
+function openProfile() {
+  if (!currentUser) return;
+  profileName.value = currentUser.displayName || "";
+  profilePhoto.value = currentUser.photoURL || "";
+  profileMessage.textContent = "";
+  refreshProfileUI(currentUser);
+  profileModal.classList.add("open");
+  profileModal.setAttribute("aria-hidden", "false");
+}
+function closeProfile() {
+  profileModal.classList.remove("open");
+  profileModal.setAttribute("aria-hidden", "true");
+}
+profileOpen.addEventListener("click", openProfile);
+profileClose.addEventListener("click", closeProfile);
+profileModal.addEventListener("click", event => { if (event.target === profileModal) closeProfile(); });
+profilePhoto.addEventListener("input", () => paintProfileAvatar(profilePreview, profileName.value, profilePhoto.value.trim()));
+profileName.addEventListener("input", () => paintProfileAvatar(profilePreview, profileName.value, profilePhoto.value.trim()));
+profileForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+  const displayName = profileName.value.trim();
+  const photoURL = profilePhoto.value.trim();
+  if (!displayName) { profileMessage.textContent = "Please enter a display name."; return; }
+  if (photoURL && (!/^https:\/\//i.test(photoURL))) { profileMessage.textContent = "The picture link must begin with https://."; return; }
+  profileSave.disabled = true;
+  profileSave.textContent = "Saving…";
+  profileMessage.textContent = "";
+  try {
+    await updateProfile(currentUser, { displayName, photoURL: photoURL || null });
+    await currentUser.reload();
+    currentUser = auth.currentUser;
+    refreshProfileUI(currentUser);
+    profileMessage.style.color = "#21845d";
+    profileMessage.textContent = "Your profile has been saved.";
+    window.setTimeout(closeProfile, 900);
+  } catch (error) {
+    console.error("Profile update failed:", error);
+    profileMessage.style.color = "#b83232";
+    profileMessage.textContent = "Could not save your profile. Please try again.";
+  } finally {
+    profileSave.disabled = false;
+    profileSave.textContent = "Save profile";
+  }
+});
 
 function applyTheme(theme) {
   const dark = theme === "dark";
@@ -287,11 +366,14 @@ async function sendMessage(text) {
 onAuthStateChanged(auth, user => {
   currentUser = user;
   if (user) {
+    refreshProfileUI(user);
     connectionLabel.textContent = "Signed in · Ready";
     loadHistory();
     setEnabled(true);
     loadCloudHistory();
   } else {
+    refreshProfileUI(null);
+    closeProfile();
     connectionLabel.textContent = "Sign-in required";
     conversations = [];
     activeConversationId = null;
