@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls",
@@ -34,6 +34,9 @@ const profileModal = document.getElementById("profileModal");
 const profileClose = document.getElementById("profileClose");
 const profileForm = document.getElementById("profileForm");
 const profileName = document.getElementById("profileName");
+const profileUsername = document.getElementById("profileUsername");
+const profileBio = document.getElementById("profileBio");
+const publicProfileLink = document.getElementById("publicProfileLink");
 const profilePhotoFile = document.getElementById("profilePhotoFile");
 const userProfiles = collection(db, "userProfiles");
 let selectedPhotoData = "";
@@ -69,7 +72,11 @@ function refreshProfileUI(user) {
 function openProfile() {
   if (!currentUser) return;
   profileName.value = currentUser.displayName || "";
+  profileUsername.value = currentUsername || "";
+  profileBio.value = currentProfileBio || "";
   selectedPhotoData = currentProfilePhoto || currentUser.photoURL || "";
+  publicProfileLink.href = "profile.html?uid=" + encodeURIComponent(currentUser.uid);
+  publicProfileLink.hidden = !currentUsername;
   profilePhotoFile.value = "";
   profileMessage.textContent = "";
   refreshProfileUI(currentUser);
@@ -123,19 +130,47 @@ profileForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (!currentUser) return;
   const displayName = profileName.value.trim();
+  const username = profileUsername.value.trim().toLowerCase();
+  const bio = profileBio.value.trim().slice(0, 160);
   if (!displayName) { profileMessage.textContent = "Please enter a display name."; return; }
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    profileMessage.textContent = "Username must be 3–20 characters using letters, numbers or underscores.";
+    return;
+  }
   profileSave.disabled = true;
   profileSave.textContent = "Saving…";
   profileMessage.textContent = "";
   try {
-    await setDoc(doc(db, "userProfiles", currentUser.uid), {
-      uid: currentUser.uid,
-      displayName,
-      photoData: selectedPhotoData || "",
-      updatedAt: Date.now()
+    await runTransaction(db, async transaction => {
+      const profileRef = doc(db, "userProfiles", currentUser.uid);
+      const usernameRef = doc(db, "usernames", username);
+      const usernameSnapshot = await transaction.get(usernameRef);
+      if (usernameSnapshot.exists() && usernameSnapshot.data().uid !== currentUser.uid) {
+        throw new Error("USERNAME_TAKEN");
+      }
+      if (currentUsername && currentUsername !== username) {
+        const oldUsernameRef = doc(db, "usernames", currentUsername);
+        const oldUsernameSnapshot = await transaction.get(oldUsernameRef);
+        if (oldUsernameSnapshot.exists() && oldUsernameSnapshot.data().uid === currentUser.uid) {
+          transaction.delete(oldUsernameRef);
+        }
+      }
+      transaction.set(usernameRef, { uid: currentUser.uid, username });
+      transaction.set(profileRef, {
+        uid: currentUser.uid,
+        displayName,
+        username,
+        bio,
+        photoData: selectedPhotoData || "",
+        updatedAt: Date.now()
+      }, { merge: true });
     });
     await updateProfile(currentUser, { displayName });
     currentProfilePhoto = selectedPhotoData;
+    currentUsername = username;
+    currentProfileBio = bio;
+    publicProfileLink.href = "profile.html?uid=" + encodeURIComponent(currentUser.uid);
+    publicProfileLink.hidden = false;
     await currentUser.reload();
     currentUser = auth.currentUser;
     refreshProfileUI(currentUser);
@@ -145,7 +180,9 @@ profileForm.addEventListener("submit", async event => {
   } catch (error) {
     console.error("Profile update failed:", error);
     profileMessage.style.color = "#b83232";
-    profileMessage.textContent = "Could not save your profile. Please try again.";
+    profileMessage.textContent = error.message === "USERNAME_TAKEN"
+      ? "That username is already in use. Try another one."
+      : "Could not save your profile. Please try again.";
   } finally {
     profileSave.disabled = false;
     profileSave.textContent = "Save profile";
@@ -168,6 +205,8 @@ themeToggle.addEventListener("click", () => applyTheme(document.body.classList.c
 
 let currentUser = null;
 let currentProfilePhoto = "";
+let currentUsername = "";
+let currentProfileBio = "";
 let conversation = [];
 let conversations = [];
 let activeConversationId = null;
@@ -416,6 +455,8 @@ onAuthStateChanged(auth, user => {
       if (profileDoc.exists()) {
         const profile = profileDoc.data();
         currentProfilePhoto = typeof profile.photoData === "string" ? profile.photoData : "";
+        currentUsername = typeof profile.username === "string" ? profile.username : "";
+        currentProfileBio = typeof profile.bio === "string" ? profile.bio : "";
         if (profile.displayName && profile.displayName !== user.displayName) {
           updateProfile(user, { displayName: profile.displayName }).catch(console.error);
         }
@@ -430,6 +471,8 @@ onAuthStateChanged(auth, user => {
     loadCloudHistory();
   } else {
     currentProfilePhoto = "";
+    currentUsername = "";
+    currentProfileBio = "";
     selectedPhotoData = "";
     refreshProfileUI(null);
     closeProfile();
