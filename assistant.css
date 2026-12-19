@@ -10,3 +10,19 @@
 .messages{display:flex;flex-direction:column;gap:14px;margin:24px 0}.message{max-width:88%;padding:14px 16px;border-radius:13px;border:1px solid var(--line);background:#fff}.user-message{align-self:flex-end;background:#edf3ff;border-color:#dce8ff}.assistant-message{align-self:flex-start}.message-label{font-size:9px;font-weight:850;letter-spacing:1px;color:#73809a}.message p{font-size:13px;line-height:1.7;white-space:pre-wrap;margin:7px 0 0}
 .composer{width:min(780px,90%);margin:0 auto 24px;position:relative;border:1px solid #e2e7f0;border-radius:14px;padding:13px 58px 28px;background:#f9fafc}.composer textarea{width:100%;resize:vertical;max-height:130px;min-height:26px;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:#26334e}.composer textarea::placeholder{color:#a1aabc}.composer button{position:absolute;right:13px;top:10px;width:34px;height:34px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:22px;cursor:pointer}.composer button:disabled{background:#dce3f0;cursor:not-allowed}.composer p{position:absolute;left:14px;bottom:8px;margin:0;font-size:9px;color:#a0a9b8}
 @media(max-width:760px){.workspace{grid-template-columns:1fr}.side-panel{display:flex;padding:16px 5%;border-right:0;border-bottom:1px solid var(--line)}.side-heading{display:none}.history-label{margin:15px 0 8px}.history-list{max-height:112px;overflow:auto}.side-note{display:none}.chat-panel{min-height:calc(100vh - 76px)}.chat-content{margin:30px auto 20px;width:90%}.suggestion-grid{grid-template-columns:1fr}.suggestion-card{padding:13px}.topbar{padding:0 5%}.welcome-block h2{letter-spacing:-1.4px}.message{max-width:96%}}
+
+/* Conversation management controls */
+.history-row{display:flex;align-items:center;gap:5px;padding:3px;border:1px solid transparent;border-radius:10px}
+.history-row.active{background:#edf3ff;border-color:#dce8ff}
+.history-row .history-item{flex:1;min-width:0;border:0;padding:9px 8px;background:transparent}
+.history-row.active .history-item{color:#245bc1}
+.history-actions{display:flex;gap:3px;flex-shrink:0}
+.history-action{border:1px solid #e5eaf2;background:#fff;color:#69758e;border-radius:7px;padding:6px 7px;font-size:10px;font-weight:700;cursor:pointer}
+.history-action:hover{border-color:#b9cdf8;color:#245bc1}
+.history-action.delete:hover{border-color:#f2caca;color:#b83232;background:#fff7f7}
+@media(max-width:760px){
+  .history-row{min-width:0;flex-wrap:wrap}
+  .history-row .history-item{flex-basis:100%;min-height:36px}
+  .history-actions{padding:0 6px 5px}
+  .history-action{padding:6px 9px}
+}
