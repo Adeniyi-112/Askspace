@@ -94,3 +94,13 @@ body.dark-theme{--bg:#0b1120;--ink:#e8edf8;--line:#26334a;background:var(--bg);c
 .dark-theme .public-card{background:#111a2d;color:#e8edf8}
 .dark-theme .public-card h1{color:#eef3ff}
 .dark-theme .public-bio{color:#aab6cc}
+
+
+/* Public profile follow system */
+.follow-stats{display:flex;justify-content:center;gap:28px;margin:20px 0;color:#78839a;font-size:12px}
+.follow-stats strong{color:var(--navy);font-size:16px;margin-right:4px}
+.follow-button{min-width:132px;min-height:44px;padding:11px 22px;border:0;border-radius:10px;background:#3978f6;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.follow-button.following{background:#edf3ff;color:#245bc1;border:1px solid #dce8ff}
+.follow-button:disabled{opacity:.6;cursor:wait}
+.dark-theme .follow-stats strong{color:#eef3ff}
+.dark-theme .follow-button.following{background:#1b3154;border-color:#31568d;color:#dce9ff}
