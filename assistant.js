@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls",
@@ -13,6 +14,8 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
+const cloudChats = collection(db, "aiConversations");
 const form = document.getElementById("chatForm");
 const input = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
@@ -63,6 +66,29 @@ function loadHistory() {
   renderHistory();
 }
 
+async function syncChatToCloud(chat) {
+  if (!currentUser || !chat) return;
+  const payload = { uid: currentUser.uid, chatId: chat.id, title: String(chat.title || "New conversation").slice(0, 60), messages: chat.messages.slice(-40), updatedAt: Number(chat.updatedAt) || Date.now() };
+  await setDoc(doc(db, "aiConversations", currentUser.uid + "_" + chat.id), payload);
+}
+
+async function loadCloudHistory() {
+  if (!currentUser) return;
+  try {
+    const snapshot = await getDocs(query(cloudChats, where("uid", "==", currentUser.uid)));
+    const cloudItems = snapshot.docs.map(entry => { const data = entry.data(); return { id: data.chatId, title: data.title || "New conversation", messages: Array.isArray(data.messages) ? data.messages : [], updatedAt: Number(data.updatedAt) || 0 }; }).filter(item => typeof item.id === "string");
+    const merged = new Map(conversations.map(item => [item.id, item]));
+    cloudItems.forEach(item => { const local = merged.get(item.id); if (!local || item.updatedAt >= (Number(local.updatedAt) || 0)) merged.set(item.id, item); });
+    conversations = Array.from(merged.values()).sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 30);
+    persistHistory(); renderHistory();
+    if (activeConversationId) { const active = conversations.find(item => item.id === activeConversationId); if (active) { conversation = active.messages.slice(-40); renderMessages(); } }
+    composerHint.textContent = "Your chats sync to your ASKSPACE account across devices.";
+  } catch (error) {
+    console.error("Cloud history load failed:", error);
+    composerHint.textContent = "Cloud history is unavailable. Check Firestore security rules.";
+  }
+}
+
 function persistHistory() {
   if (!currentUser) return;
   try {
@@ -82,6 +108,7 @@ function saveHistory() {
   conversations = conversations.slice(0, 30);
   persistHistory();
   renderHistory();
+  syncChatToCloud(item).catch(error => { console.error("Cloud save failed:", error); composerHint.textContent = "Saved on this device; cloud sync failed."; });
 }
 
 function renameConversation(id) {
@@ -97,6 +124,7 @@ function renameConversation(id) {
   chat.title = cleanTitle;
   persistHistory();
   renderHistory();
+  syncChatToCloud(chat).catch(error => { console.error("Cloud rename failed:", error); composerHint.textContent = "Rename saved locally; cloud sync failed."; });
 }
 
 function deleteConversation(id) {
@@ -104,6 +132,7 @@ function deleteConversation(id) {
   if (!chat) return;
   if (!window.confirm(`Delete "${chat.title || "this conversation"}"? This cannot be undone.`)) return;
   conversations = conversations.filter(item => item.id !== id);
+  if (currentUser) deleteDoc(doc(db, "aiConversations", currentUser.uid + "_" + id)).catch(error => { console.error("Cloud delete failed:", error); composerHint.textContent = "Deleted locally; cloud deletion failed."; });
   if (activeConversationId === id) {
     activeConversationId = null;
     conversation = [];
@@ -259,6 +288,7 @@ onAuthStateChanged(auth, user => {
     connectionLabel.textContent = "Signed in · Ready";
     loadHistory();
     setEnabled(true);
+    loadCloudHistory();
   } else {
     connectionLabel.textContent = "Sign-in required";
     conversations = [];
