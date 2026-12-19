@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a35">
+  <meta name="description" content="ASKSPACE Assistant preview. A smarter way to explore questions and ideas.">
+  <title>ASKSPACE AI | Assistant Preview</title>
+  <link rel="stylesheet" href="assistant.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">ASK<span>SPACE</span></a>
+    <a class="back-link" href="index.html">← Back to community</a>
+  </header>
+
+  <main class="workspace">
+    <aside class="side-panel">
+      <div class="side-heading">
+        <span class="eyebrow">YOUR WORKSPACE</span>
+        <h2>Assistant</h2>
+      </div>
+      <div class="new-chat"><span>＋</span> New conversation</div>
+      <div class="history-label">RECENT</div>
+      <div class="history-empty">
+        <span class="history-icon">◷</span>
+        <p>Your conversations will appear here when the assistant is available.</p>
+      </div>
+      <div class="side-note">
+        <span class="sparkle">✦</span>
+        <strong>Built for curious minds.</strong>
+        <p>Ask better questions. Explore ideas. Keep learning.</p>
+      </div>
+    </aside>
+
+    <section class="chat-panel">
+      <div class="chat-header">
+        <div class="assistant-avatar">✦</div>
+        <div>
+          <h1>ASKSPACE Assistant</h1>
+          <p><span class="status-dot"></span> Preview mode</p>
+        </div>
+        <span class="preview-tag">PREVIEW</span>
+      </div>
+
+      <div class="chat-content">
+        <div class="welcome-block">
+          <div class="welcome-mark">✦</div>
+          <span class="eyebrow">WELCOME TO ASKSPACE AI</span>
+          <h2>A little help for<br><span>big questions.</span></h2>
+          <p>Your future AI companion for learning, brainstorming and understanding new ideas.</p>
+        </div>
+
+        <div class="notice" role="status">
+          <span class="notice-icon">i</span>
+          <div>
+            <strong>AI connection is not active yet</strong>
+            <p>This is the interface preview. The assistant will become available after a suitable AI service is approved and securely connected.</p>
+          </div>
+        </div>
+
+        <div class="suggestion-heading">WHAT YOU'LL BE ABLE TO DO</div>
+        <div class="suggestion-grid">
+          <article class="suggestion-card">
+            <span class="suggestion-icon">⌕</span>
+            <h3>Understand topics</h3>
+            <p>Break down difficult ideas into clear explanations.</p>
+          </article>
+          <article class="suggestion-card">
+            <span class="suggestion-icon">✎</span>
+            <h3>Improve your ideas</h3>
+            <p>Plan projects, organise thoughts and brainstorm.</p>
+          </article>
+          <article class="suggestion-card">
+            <span class="suggestion-icon">▤</span>
+            <h3>Learn step by step</h3>
+            <p>Explore concepts with simple, structured guidance.</p>
+          </article>
+        </div>
+      </div>
+
+      <form class="composer" id="chatForm">
+        <textarea id="messageInput" rows="1" placeholder="AI chat is not available in preview mode" disabled aria-label="Message"></textarea>
+        <button type="submit" disabled aria-label="Send message">↑</button>
+        <p>Preview only · No messages are sent or stored.</p>
+      </form>
+    </section>
+  </main>
+  <script src="assistant.js"></script>
+</body>
+</html>
