@@ -4,7 +4,7 @@
 
 const FIREBASE_API_KEY = "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls";
 const ALLOWED_ORIGIN = "https://askspace-blond.vercel.app";
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
