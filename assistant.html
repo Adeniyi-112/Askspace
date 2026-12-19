@@ -85,10 +85,17 @@
       <form id="profileForm">
         <label for="profileName">Display name</label>
         <input id="profileName" type="text" maxlength="40" required placeholder="Your name">
+        <label for="profileUsername">Username</label>
+        <input id="profileUsername" type="text" maxlength="20" required placeholder="e.g. josh_21" autocomplete="username">
+        <small>3–20 characters: lowercase letters, numbers and underscores.</small>
+        <label for="profileBio">Short bio</label>
+        <textarea id="profileBio" rows="3" maxlength="160" placeholder="Tell the community a little about yourself"></textarea>
+        <small>Maximum 160 characters.</small>
         <label for="profilePhotoFile">Choose a profile picture</label>
         <input id="profilePhotoFile" type="file" accept="image/*">
         <small>Choose an image from your phone. It will be resized before saving.</small>
         <p class="profile-message" id="profileMessage" role="status"></p>
+        <a class="public-profile-link" id="publicProfileLink" href="#" target="_blank" rel="noopener" hidden>View public profile ↗</a>
         <button class="profile-save" id="profileSave" type="submit">Save profile</button>
       </form>
     </section>
