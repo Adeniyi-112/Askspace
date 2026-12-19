@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a35">
+  <meta name="description" content="View a member profile on ASKSPACE.">
+  <title>ASKSPACE | Member Profile</title>
+  <link rel="stylesheet" href="assistant.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">ASK<span>SPACE</span></a>
+    <a class="back-link" href="assistant.html">← ASKSPACE AI</a>
+  </header>
+  <main class="profile-page">
+    <section class="public-card" aria-live="polite">
+      <div class="public-avatar" id="publicAvatar">?</div>
+      <h1 id="publicName">Loading profile…</h1>
+      <p class="public-username" id="publicUsername"></p>
+      <p class="public-bio" id="publicBio"></p>
+      <p class="public-loading" id="profileStatus">Loading member profile</p>
+      <a class="public-back" href="index.html">Back to ASKSPACE community</a>
+    </section>
+  </main>
+  <script type="module" src="profile.js"></script>
+</body>
+</html>
