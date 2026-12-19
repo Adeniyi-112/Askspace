@@ -12,7 +12,7 @@
 <body>
 
   <header class="navbar">
-    <a href="#" class="logo">ASK<span>SPACE</span></a>
+    <a href="#home" class="logo">ASK<span>SPACE</span></a>
 
     <nav>
       <a href="#home">Home</a>
@@ -20,7 +20,7 @@
       <a href="#topics">Topics</a>
     </nav>
 
-    <div class="nav-actions">
+    <div class="nav-actions" id="navActions">
       <button class="login-btn" id="loginBtn">Log in</button>
       <button class="signup-btn" id="signupBtn">Join ASKSPACE</button>
     </div>
@@ -85,12 +85,48 @@
   </main>
 
   <footer>
-    <a href="#" class="logo">ASK<span>SPACE</span></a>
+    <a href="#home" class="logo">ASK<span>SPACE</span></a>
     <p>Ask. Share. Discover.</p>
     <small>© 2026 ASKSPACE. All rights reserved.</small>
   </footer>
 
-  <script src="script.js"></script>
+  <!-- Authentication modal -->
+  <div class="modal-overlay" id="authModal" aria-hidden="true">
+    <div class="auth-modal">
+      <button class="close-modal" id="closeModal" aria-label="Close">&times;</button>
+
+      <a href="#home" class="logo">ASK<span>SPACE</span></a>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="auth-description" id="authDescription">Log in to continue to your community.</p>
+
+      <form id="authForm">
+        <div id="nameField" class="form-field hidden">
+          <label for="displayName">Your name</label>
+          <input id="displayName" type="text" maxlength="40" placeholder="Enter your name">
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+        </div>
+
+        <p class="auth-message" id="authMessage" role="status"></p>
+
+        <button type="submit" class="auth-submit" id="authSubmit">Log in</button>
+      </form>
+
+      <p class="auth-switch" id="authSwitch">
+        Don't have an account?
+        <button type="button" id="switchAuth">Create account</button>
+      </p>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
 </body>
 </html>
-
