@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="index.html">ASK<span>SPACE</span></a>
-    <a class="back-link" href="index.html">← Back to community</a>
+    <div class="topbar-actions"><button class="profile-open" id="profileOpen" type="button" disabled><span class="profile-mini" id="profileMini">?</span><span>My profile</span></button><a class="back-link" href="index.html">← Back to community</a></div>
   </header>
 
   <main class="workspace">
@@ -75,6 +75,24 @@
       </form>
     </section>
   </main>
+  <div class="profile-overlay" id="profileModal" aria-hidden="true">
+    <section class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <button class="profile-close" id="profileClose" type="button" aria-label="Close">×</button>
+      <span class="eyebrow">YOUR ACCOUNT</span>
+      <h2 id="profileTitle">My profile</h2>
+      <div class="profile-preview" id="profilePreview">?</div>
+      <p class="profile-email" id="profileEmail">Sign in to view your account.</p>
+      <form id="profileForm">
+        <label for="profileName">Display name</label>
+        <input id="profileName" type="text" maxlength="40" required placeholder="Your name">
+        <label for="profilePhoto">Profile picture link</label>
+        <input id="profilePhoto" type="url" maxlength="500" placeholder="https://example.com/photo.jpg">
+        <small>Use a public image link beginning with https://. Image uploads are not enabled yet.</small>
+        <p class="profile-message" id="profileMessage" role="status"></p>
+        <button class="profile-save" id="profileSave" type="submit">Save profile</button>
+      </form>
+    </section>
+  </div>
   <script type="module" src="assistant.js"></script>
 </body>
 </html>
