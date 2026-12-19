@@ -55,7 +55,7 @@ async function loadPublicProfile() {
   } catch (error) {
     console.error("Could not load public profile:", error);
     nameEl.textContent = "Unable to load profile";
-    statusEl.textContent = "Please try again later.";
+    statusEl.textContent = "Firestore error: " + (error.code || error.message || "unknown error");
   }
 }
 loadPublicProfile();
