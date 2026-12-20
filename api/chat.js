@@ -1,8 +1,9 @@
 // Vercel serverless endpoint for ASKSPACE Assistant.
 // Required Vercel environment variable: GEMINI_API_KEY
-// Firebase ID tokens are verified before any Gemini request is made.
+// Supabase access tokens are verified before any Gemini request is made.
 
-const FIREBASE_API_KEY = "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls";
+const SUPABASE_URL = "https://fqhmiffjtljntqxvkxuz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kbSbQhoZljENFYMgPrpa6A_6JwNnNSo";
 const ALLOWED_ORIGIN = "https://askspace-blond.vercel.app";
 const MODEL = "gemini-3.5-flash-lite";
 
@@ -24,20 +25,19 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { idToken, messages } = req.body || {};
-    if (typeof idToken !== "string" || idToken.length < 20) {
+    const { accessToken, messages } = req.body || {};
+    if (typeof accessToken !== "string" || accessToken.length < 20) {
       return res.status(401).json({ error: "Please log in to ASKSPACE first." });
     }
 
-    // Verify the Firebase sign-in token with Google's Identity Toolkit.
-    const verifyResponse = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken })
+    // Verify the Supabase session with the Auth user endpoint.
+    const verifyResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      method: "GET",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: "Bearer " + accessToken
       }
-    );
+    });
 
     if (!verifyResponse.ok) {
       return res.status(401).json({ error: "Your session could not be verified. Please log in again." });
