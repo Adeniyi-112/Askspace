@@ -75,8 +75,8 @@ function openProfile() {
   profileUsername.value = currentUsername || "";
   profileBio.value = currentProfileBio || "";
   selectedPhotoData = currentProfilePhoto || currentUser.photoURL || "";
-  publicProfileLink.href = "profile.html?uid=" + encodeURIComponent(currentUser.uid);
-  publicProfileLink.hidden = !currentUsername;
+  publicProfileLink.removeAttribute("href");
+  publicProfileLink.hidden = true;
   profilePhotoFile.value = "";
   profileMessage.textContent = "";
   refreshProfileUI(currentUser);
@@ -169,8 +169,8 @@ profileForm.addEventListener("submit", async event => {
     currentProfilePhoto = selectedPhotoData;
     currentUsername = username;
     currentProfileBio = bio;
-    publicProfileLink.href = "profile.html?uid=" + encodeURIComponent(currentUser.uid);
-    publicProfileLink.hidden = false;
+    publicProfileLink.removeAttribute("href");
+    publicProfileLink.hidden = true;
     await currentUser.reload();
     currentUser = auth.currentUser;
     refreshProfileUI(currentUser);
