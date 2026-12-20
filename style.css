@@ -666,3 +666,134 @@ body.auth-locked #authModal .close-modal {
   }
   body.auth-locked #authModal .auth-modal h2 { font-size: 26px; }
 }
+
+
+/* ASKSPACE Community Rooms and Quick Polls */
+.community-section, .polls-section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 76px 28px;
+}
+.community-section { border-top: 1px solid var(--line); }
+.community-room-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 30px;
+}
+.community-room-card, .poll-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 25px rgba(16,26,53,.035);
+}
+.room-emoji {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 15px;
+  border-radius: 14px;
+  background: #edf2ff;
+  font-size: 23px;
+}
+.community-room-card h3, .poll-card h3 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font: 700 17px/1.4 'Manrope', sans-serif;
+  overflow-wrap: anywhere;
+}
+.community-room-card p {
+  min-height: 48px;
+  margin: 0 0 17px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.room-join-btn, .poll-option-btn {
+  min-height: 39px;
+  padding: 0 13px;
+  color: var(--blue);
+  border: 1px solid #dce5ff;
+  border-radius: 8px;
+  background: #f4f7ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.room-join-btn:disabled { cursor: default; opacity: .75; }
+.poll-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: 30px; }
+.poll-card h3 { font-size: 18px; }
+.poll-meta, .poll-footer { color: var(--muted); font-size: 11px; }
+.poll-option { margin-top: 12px; }
+.poll-option-btn { width: 100%; text-align: left; }
+.poll-option-btn:disabled { cursor: default; opacity: .8; }
+.poll-result {
+  position: relative;
+  height: 8px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #edf1f8;
+}
+.poll-result-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3867f5, #23a7a1);
+}
+.poll-result-label { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+.poll-footer { margin: 15px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.poll-create-panel {
+  max-width: 600px;
+  margin-top: 22px;
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface, #fff);
+}
+.poll-create-panel[hidden] { display: none !important; }
+.poll-create-panel h3 { margin: 0 0 20px; color: var(--navy); font: 700 19px 'Manrope', sans-serif; }
+.poll-create-panel .form-field input {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 13px;
+  color: var(--ink);
+  border: 1px solid #e1e6f0;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  font: 14px 'DM Sans', sans-serif;
+}
+.poll-form-actions { display: flex; align-items: center; gap: 12px; }
+.poll-form-actions .auth-submit { width: auto; flex: 1; }
+.poll-form-actions .secondary-btn { min-height: 48px; padding: 0 17px; }
+.feature-loading, .feature-empty, .feature-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 22px;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 13px;
+}
+.feature-error { color: #c04444; }
+.design-midnight .community-room-card, .design-midnight .poll-card, .design-midnight .poll-create-panel {
+  color: #eaf0ff; background: #131f34; border-color: #2a3a58;
+}
+.design-midnight .community-room-card h3, .design-midnight .poll-card h3,
+.design-midnight .poll-create-panel h3 { color: #edf3ff; }
+.design-midnight .poll-create-panel .form-field input { color: #edf3ff; background: #0d1729; border-color: #33425e; }
+@media (max-width: 900px) {
+  .community-room-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 620px) {
+  .community-section, .polls-section { padding: 58px 6%; }
+  .community-room-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
+  .community-room-card { padding: 17px; }
+  .community-room-card p { min-height: 65px; }
+  .poll-list { grid-template-columns: 1fr; }
+  .poll-create-panel { padding: 19px; }
+}
