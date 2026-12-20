@@ -59,8 +59,8 @@ function openProfile() {
   profileName.value = profileName.value || supabaseUser.user_metadata?.display_name || "";
   profileUsername.value = currentUsername || "";
   profileBio.value = currentProfileBio || "";
-  publicProfileLink.removeAttribute("href");
-  publicProfileLink.hidden = true;
+  publicProfileLink.href = "profile.html?uid=" + encodeURIComponent(supabaseUser.id);
+  publicProfileLink.hidden = false;
   profilePhotoFile.value = "";
   profileMessage.textContent = "";
   refreshProfileUI();
