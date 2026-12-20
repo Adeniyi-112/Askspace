@@ -544,3 +544,125 @@ body.auth-locked { overflow: hidden; }
 body.auth-locked > *:not(#authModal) { visibility: hidden; }
 body.auth-locked #authModal { display: flex; }
 body.auth-locked #authModal .close-modal { display: none; }
+
+
+/* Premium, steady ASKSPACE sign-in experience */
+body.auth-locked {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 14% 18%, rgba(72, 117, 255, .30), transparent 34%),
+    radial-gradient(ellipse at 88% 82%, rgba(36, 183, 173, .18), transparent 31%),
+    linear-gradient(135deg, #081326 0%, #102343 52%, #101a35 100%);
+}
+body.auth-locked::before,
+body.auth-locked::after {
+  position: fixed;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+  border: 1px solid rgba(190, 211, 255, .13);
+  border-radius: 50%;
+}
+body.auth-locked::before {
+  width: 420px;
+  height: 420px;
+  top: -230px;
+  right: -100px;
+}
+body.auth-locked::after {
+  width: 560px;
+  height: 560px;
+  bottom: -390px;
+  left: -190px;
+}
+body.auth-locked #authModal {
+  z-index: 1000;
+  padding: 22px;
+  overflow-y: auto;
+  background: rgba(5, 12, 27, .16);
+  backdrop-filter: none;
+}
+body.auth-locked #authModal .auth-modal {
+  width: min(100%, 450px);
+  max-height: calc(100vh - 44px);
+  padding: 40px 38px 34px;
+  overflow-y: auto;
+  border: 1px solid rgba(220, 230, 255, .9);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .36), 0 4px 18px rgba(8, 22, 48, .12);
+  animation: none;
+  transform: none;
+}
+body.auth-locked #authModal .auth-modal > .logo {
+  margin: 0 0 28px;
+  font-size: 24px;
+}
+body.auth-locked #authModal .auth-modal h2 {
+  margin-bottom: 9px;
+  color: #142342;
+  font-size: 29px;
+  letter-spacing: -.9px;
+}
+body.auth-locked #authModal .auth-description {
+  margin-bottom: 27px;
+  color: #71809a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+body.auth-locked #authModal .form-field {
+  gap: 8px;
+  margin-bottom: 19px;
+}
+body.auth-locked #authModal .form-field label {
+  color: #34435f;
+  font-size: 12px;
+  font-weight: 700;
+}
+body.auth-locked #authModal .form-field input {
+  min-height: 50px;
+  padding: 0 15px;
+  border: 1px solid #dce3ef;
+  border-radius: 10px;
+  background: #f9fbff;
+  color: #182743;
+  font-size: 14px;
+}
+body.auth-locked #authModal .form-field input:focus {
+  border-color: #4778ed;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(71, 120, 237, .12);
+}
+body.auth-locked #authModal .auth-submit {
+  min-height: 51px;
+  margin-top: 9px;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #2858cb, #3978ed);
+  box-shadow: 0 9px 22px rgba(48, 103, 218, .22);
+  font-size: 14px;
+}
+body.auth-locked #authModal .auth-submit:hover {
+  background: linear-gradient(100deg, #214bb2, #3068d4);
+  transform: none;
+}
+body.auth-locked #authModal .auth-switch {
+  margin-top: 24px;
+  color: #75819a;
+  line-height: 1.8;
+}
+body.auth-locked #authModal .auth-switch button {
+  min-height: 44px;
+  padding: 0 4px;
+  color: #2e63d4;
+}
+body.auth-locked #authModal .close-modal {
+  display: none;
+}
+@media (max-width: 480px) {
+  body.auth-locked #authModal { padding: 14px; }
+  body.auth-locked #authModal .auth-modal {
+    padding: 32px 23px 27px;
+    border-radius: 17px;
+  }
+  body.auth-locked #authModal .auth-modal h2 { font-size: 26px; }
+}
