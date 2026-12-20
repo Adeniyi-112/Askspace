@@ -1,23 +1,6 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase = createClient("https://fqhmiffjtljntqxvkxuz.supabase.co", "sb_publishable_kbSbQhoZljENFYMgPrpa6A_6JwNnNSo");
 
-const firebaseConfig = {
-  apiKey: "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls",
-  authDomain: "askspace-5e2c2.firebaseapp.com",
-  projectId: "askspace-5e2c2",
-  storageBucket: "askspace-5e2c2.firebasestorage.app",
-  messagingSenderId: "706648966458",
-  appId: "1:706648966458:web:3f139786a48ea196073c03",
-  measurementId: "G-DEZM5WHVRY"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const cloudChats = collection(db, "aiConversations");
 const form = document.getElementById("chatForm");
 const input = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
@@ -203,7 +186,7 @@ let activeConversationId = null;
 let busy = false;
 
 function storageKey() {
-  return currentUser ? `askspace_ai_history_${currentUser.uid}` : null;
+  return currentUser ? `askspace_ai_history_${currentUser.id}` : null;
 }
 
 function loadHistory() {
@@ -218,30 +201,8 @@ function loadHistory() {
   renderHistory();
 }
 
-async function syncChatToCloud(chat) {
-  if (!currentUser || !chat) return;
-  const payload = { uid: currentUser.uid, chatId: chat.id, title: String(chat.title || "New conversation").slice(0, 60), messages: chat.messages.slice(-40), updatedAt: Number(chat.updatedAt) || Date.now() };
-  await setDoc(doc(db, "aiConversations", currentUser.uid + "_" + chat.id), payload);
-}
-
-async function loadCloudHistory() {
-  if (!currentUser) return;
-  try {
-    const snapshot = await getDocs(query(cloudChats, where("uid", "==", currentUser.uid)));
-    const cloudItems = snapshot.docs.map(entry => { const data = entry.data(); return { id: data.chatId, title: data.title || "New conversation", messages: Array.isArray(data.messages) ? data.messages : [], updatedAt: Number(data.updatedAt) || 0 }; }).filter(item => typeof item.id === "string");
-    const merged = new Map(conversations.map(item => [item.id, item]));
-    cloudItems.forEach(item => { const local = merged.get(item.id); if (!local || item.updatedAt >= (Number(local.updatedAt) || 0)) merged.set(item.id, item); });
-    const cloudIds = new Set(cloudItems.map(item => item.id));
-    conversations.forEach(item => { if (!cloudIds.has(item.id)) syncChatToCloud(item).catch(error => console.error("Local history migration failed:", error)); });
-    conversations = Array.from(merged.values()).sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 30);
-    persistHistory(); renderHistory();
-    if (activeConversationId) { const active = conversations.find(item => item.id === activeConversationId); if (active) { conversation = active.messages.slice(-40); renderMessages(); } }
-    composerHint.textContent = "Your chats sync to your ASKSPACE account across devices.";
-  } catch (error) {
-    console.error("Cloud history load failed:", error);
-    composerHint.textContent = "Cloud history is unavailable. Check Firestore security rules.";
-  }
-}
+async function syncChatToCloud() { /* Chat history is stored locally in this browser. */ }
+async function loadCloudHistory() { /* Supabase chat-history sync can be added separately. */ }
 
 function persistHistory() {
   if (!currentUser) return;
@@ -262,7 +223,7 @@ function saveHistory() {
   conversations = conversations.slice(0, 30);
   persistHistory();
   renderHistory();
-  syncChatToCloud(item).catch(error => { console.error("Cloud save failed:", error); composerHint.textContent = "Saved on this device; cloud sync failed."; });
+  
 }
 
 function renameConversation(id) {
@@ -286,7 +247,7 @@ function deleteConversation(id) {
   if (!chat) return;
   if (!window.confirm(`Delete "${chat.title || "this conversation"}"? This cannot be undone.`)) return;
   conversations = conversations.filter(item => item.id !== id);
-  if (currentUser) deleteDoc(doc(db, "aiConversations", currentUser.uid + "_" + id)).catch(error => { console.error("Cloud delete failed:", error); composerHint.textContent = "Deleted locally; cloud deletion failed."; });
+  
   if (activeConversationId === id) {
     activeConversationId = null;
     conversation = [];
@@ -413,11 +374,14 @@ async function sendMessage(text) {
   setEnabled(true);
 
   try {
-    const idToken = await currentUser.getIdToken();
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    const accessToken = sessionData.session?.access_token;
+    if (!accessToken) throw new Error("Your ASKSPACE session has expired. Please log in again.");
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken, messages: conversation.slice(-12) })
+      body: JSON.stringify({ accessToken, messages: conversation.slice(-12) })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "The assistant could not respond.");
@@ -436,13 +400,16 @@ async function sendMessage(text) {
   }
 }
 
-onAuthStateChanged(auth, user => {
+async function applySupabaseSession(session) {
+  const user = session?.user || null;
   currentUser = user;
+  supabaseUser = user;
   if (user) {
     connectionLabel.textContent = "Signed in · Ready";
     loadHistory();
     setEnabled(true);
-    loadCloudHistory();
+    notice.hidden = true;
+    await loadSupabaseProfile();
   } else {
     connectionLabel.textContent = "Sign-in required";
     conversations = [];
@@ -451,7 +418,15 @@ onAuthStateChanged(auth, user => {
     renderHistory();
     notice.hidden = false;
     setEnabled(false);
+    refreshProfileUI();
   }
+}
+supabase.auth.onAuthStateChange((_event, session) => {
+  queueMicrotask(() => applySupabaseSession(session));
+});
+supabase.auth.getSession().then(({ data, error }) => {
+  if (error) console.error("ASKSPACE session check failed:", error);
+  applySupabaseSession(data?.session || null);
 });
 
 async function loadSupabaseProfile() {
@@ -478,19 +453,7 @@ async function loadSupabaseProfile() {
   }
   refreshProfileUI();
 }
-supabase.auth.onAuthStateChange((_event, session) => {
-  supabaseUser = session?.user || null;
-  if (supabaseUser) loadSupabaseProfile();
-  else {
-    currentUsername = "";
-    currentProfileBio = "";
-    currentProfilePhoto = "";
-    selectedPhotoData = "";
-    refreshProfileUI();
-    closeProfile();
-  }
-});
-loadSupabaseProfile();
+
 
 form.addEventListener("submit", event => {
   event.preventDefault();
