@@ -385,3 +385,215 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   });
 });
 console.log("ASKSPACE Supabase connection initialized.");
+
+
+// =========================================
+// ASKSPACE Quick Polls and Community Rooms
+// =========================================
+const roomList = $("communityRoomList");
+const pollList = $("pollList");
+const createPollBtn = $("createPollBtn");
+const pollCreatePanel = $("pollCreatePanel");
+const pollForm = $("pollForm");
+const pollMessage = $("pollMessage");
+const publishPollBtn = $("publishPollBtn");
+const cancelPollBtn = $("cancelPollBtn");
+
+function featureNotice(container, message, isError = false) {
+  container.replaceChildren();
+  const item = document.createElement("p");
+  item.className = isError ? "feature-error" : "feature-empty";
+  item.textContent = message;
+  container.append(item);
+}
+
+async function loadCommunityRooms() {
+  const { data: rooms, error } = await supabase
+    .from("community_rooms").select("*").order("name", { ascending: true });
+  if (error) throw error;
+  roomList.replaceChildren();
+  if (!rooms || !rooms.length) {
+    featureNotice(roomList, "No community rooms are available yet.");
+    return;
+  }
+  let joinedIds = new Set();
+  if (currentUser) {
+    const { data: memberships, error: memberError } = await supabase
+      .from("room_members").select("room_id").eq("user_id", currentUser.id);
+    if (memberError) throw memberError;
+    joinedIds = new Set((memberships || []).map(row => row.room_id));
+  }
+  for (const room of rooms) {
+    const card = document.createElement("article");
+    card.className = "community-room-card";
+    const icon = document.createElement("div");
+    icon.className = "room-emoji";
+    icon.textContent = room.emoji || "🌍";
+    const name = document.createElement("h3");
+    name.textContent = room.name;
+    const description = document.createElement("p");
+    description.textContent = room.description || "Join the conversation.";
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = "room-join-btn";
+    const joined = joinedIds.has(room.id);
+    action.textContent = joined ? "Joined" : "Join room";
+    action.disabled = joined || !currentUser;
+    if (!currentUser) action.title = "Log in to join this room";
+    action.addEventListener("click", async () => {
+      if (!currentUser) { openAuthModal("login"); return; }
+      action.disabled = true;
+      action.textContent = "Joining...";
+      const { error: joinError } = await supabase.from("room_members").insert({
+        room_id: room.id, user_id: currentUser.id
+      });
+      if (joinError && !joinError.message.toLowerCase().includes("duplicate")) {
+        action.disabled = false;
+        action.textContent = "Join room";
+        alert(readableError(joinError));
+        return;
+      }
+      action.textContent = "Joined";
+    });
+    card.append(icon, name, description, action);
+    roomList.append(card);
+  }
+}
+
+function makePollCard(poll, options, votes, myVote) {
+  const card = document.createElement("article");
+  card.className = "poll-card";
+  const heading = document.createElement("h3");
+  heading.textContent = poll.question;
+  const meta = document.createElement("p");
+  meta.className = "poll-meta";
+  meta.textContent = "By " + (poll.creator_name || "ASKSPACE member") + " · " + formatDate(poll.created_at);
+  card.append(heading, meta);
+  const total = votes.length;
+  const voted = Boolean(myVote);
+  options.forEach(option => {
+    const count = votes.filter(vote => vote.option_id === option.id).length;
+    const line = document.createElement("div");
+    line.className = "poll-option";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "poll-option-btn";
+    button.textContent = option.option_text;
+    button.disabled = voted || !currentUser;
+    if (!currentUser) button.title = "Log in to vote";
+    button.addEventListener("click", async () => {
+      if (!currentUser) { openAuthModal("login"); return; }
+      button.disabled = true;
+      button.textContent = "Submitting...";
+      const { error } = await supabase.from("poll_votes").insert({
+        poll_id: poll.id, option_id: option.id, user_id: currentUser.id
+      });
+      if (error) {
+        alert(error.message.toLowerCase().includes("duplicate")
+          ? "You have already voted in this poll."
+          : readableError(error));
+      }
+      await loadPolls();
+    });
+    const result = document.createElement("div");
+    result.className = "poll-result";
+    const bar = document.createElement("span");
+    bar.className = "poll-result-bar";
+    const percent = total ? Math.round((count / total) * 100) : 0;
+    bar.style.width = percent + "%";
+    const label = document.createElement("span");
+    label.className = "poll-result-label";
+    label.textContent = total ? percent + "% · " + count + (count === 1 ? " vote" : " votes") : "No votes yet";
+    result.append(bar, label);
+    if (voted) line.append(button, result);
+    else line.append(button);
+    card.append(line);
+    if (voted) card.append(result);
+  });
+  const footer = document.createElement("p");
+  footer.className = "poll-footer";
+  footer.textContent = total + (total === 1 ? " vote" : " votes") +
+    (voted ? " · You voted" : currentUser ? " · Choose an option to vote" : " · Log in to vote");
+  card.append(footer);
+  return card;
+}
+
+async function loadPolls() {
+  const { data: polls, error } = await supabase
+    .from("polls").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  pollList.replaceChildren();
+  if (!polls || !polls.length) {
+    featureNotice(pollList, "No polls yet. Be the first to create one!");
+    return;
+  }
+  for (const poll of polls) {
+    const [{ data: options, error: optionError }, { data: votes, error: voteError }] = await Promise.all([
+      supabase.from("poll_options").select("*").eq("poll_id", poll.id),
+      supabase.from("poll_votes").select("*").eq("poll_id", poll.id)
+    ]);
+    if (optionError) throw optionError;
+    if (voteError) throw voteError;
+    const myVote = (votes || []).find(vote => currentUser && vote.user_id === currentUser.id);
+    pollList.append(makePollCard(poll, options || [], votes || [], myVote));
+  }
+}
+
+createPollBtn?.addEventListener("click", () => {
+  if (!currentUser) { openAuthModal("login"); return; }
+  pollMessage.textContent = "";
+  pollForm.reset();
+  pollCreatePanel.hidden = false;
+  pollCreatePanel.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+cancelPollBtn?.addEventListener("click", () => {
+  pollCreatePanel.hidden = true;
+  pollForm.reset();
+});
+pollForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!currentUser) { openAuthModal("login"); return; }
+  const question = $("pollQuestion").value.trim();
+  const options = [$("pollOptionOne").value, $("pollOptionTwo").value, $("pollOptionThree").value]
+    .map(value => value.trim()).filter(Boolean);
+  if (question.length < 5 || options.length < 2) {
+    pollMessage.textContent = "Enter a question and at least two options.";
+    return;
+  }
+  if (new Set(options.map(value => value.toLowerCase())).size !== options.length) {
+    pollMessage.textContent = "Please use different options.";
+    return;
+  }
+  publishPollBtn.disabled = true;
+  publishPollBtn.textContent = "Publishing...";
+  pollMessage.textContent = "";
+  try {
+    const { data: created, error } = await supabase.from("polls")
+      .insert({ question, created_by: currentUser.id })
+      .select().single();
+    if (error) throw error;
+    const { error: optionsError } = await supabase.from("poll_options").insert(
+      options.map(option_text => ({ poll_id: created.id, option_text }))
+    );
+    if (optionsError) {
+      await supabase.from("polls").delete().eq("id", created.id);
+      throw optionsError;
+    }
+    pollForm.reset();
+    pollCreatePanel.hidden = true;
+    await loadPolls();
+  } catch (error) {
+    pollMessage.textContent = readableError(error);
+  } finally {
+    publishPollBtn.disabled = false;
+    publishPollBtn.textContent = "Publish poll";
+  }
+});
+
+async function refreshCommunityFeatures() {
+  try { await loadCommunityRooms(); }
+  catch (error) { console.error("Community rooms:", error); featureNotice(roomList, "Could not load rooms: " + readableError(error), true); }
+  try { await loadPolls(); }
+  catch (error) { console.error("Quick polls:", error); featureNotice(pollList, "Could not load polls: " + readableError(error), true); }
+}
+refreshCommunityFeatures();
