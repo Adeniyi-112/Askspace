@@ -1,136 +1,79 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  updateProfile,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const SUPABASE_URL = "https://fqhmiffjtljntqxvkxuz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kbSbQhoZljENFYMgPrpa6A_6JwNnNSo";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  serverTimestamp,
-  collection,
-  addDoc,
-  query,
-  orderBy,
-  onSnapshot,
-  getDocs,
-  getDoc,
-  where
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-// FIREBASE CONFIGURATION
-const firebaseConfig = {
-  apiKey: "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls",
-  authDomain: "askspace-5e2c2.firebaseapp.com",
-  projectId: "askspace-5e2c2",
-  storageBucket: "askspace-5e2c2.firebasestorage.app",
-  messagingSenderId: "706648966458",
-  appId: "1:706648966458:web:3f139786a48ea196073c03",
-  measurementId: "G-DEZM5WHVRY"
-};
-
-// INITIALIZE FIREBASE
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-// AUTH ELEMENTS
-const navActions = document.getElementById("navActions");
-const authModal = document.getElementById("authModal");
-const closeModal = document.getElementById("closeModal");
-const authForm = document.getElementById("authForm");
-const authTitle = document.getElementById("authTitle");
-const authDescription = document.getElementById("authDescription");
-const authSubmit = document.getElementById("authSubmit");
-const authMessage = document.getElementById("authMessage");
-const authSwitch = document.getElementById("authSwitch");
-const nameField = document.getElementById("nameField");
-const displayNameInput = document.getElementById("displayName");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-
-// QUESTION ELEMENTS
-const askBtn = document.getElementById("askBtn");
-const questionModal = document.getElementById("questionModal");
-const closeQuestionModal = document.getElementById("closeQuestionModal");
-const questionForm = document.getElementById("questionForm");
-const questionTitleInput = document.getElementById("questionTitle");
-const questionDetailsInput = document.getElementById("questionDetails");
-const questionTopicInput = document.getElementById("questionTopic");
-const questionMessage = document.getElementById("questionMessage");
-const questionSubmit = document.getElementById("questionSubmit");
-const questionList = document.getElementById("questionList");
-const answersModal = document.getElementById("answersModal");
-const closeAnswersModal = document.getElementById("closeAnswersModal");
-const answersQuestionTitle = document.getElementById("answersQuestionTitle");
-const answersQuestionBody = document.getElementById("answersQuestionBody");
-const answersList = document.getElementById("answersList");
-const answerForm = document.getElementById("answerForm");
-const answerInput = document.getElementById("answerInput");
-const answerMessage = document.getElementById("answerMessage");
-const answerSubmit = document.getElementById("answerSubmit");
+const $ = id => document.getElementById(id);
+const navActions = $("navActions");
+const authModal = $("authModal");
+const closeModal = $("closeModal");
+const authForm = $("authForm");
+const authTitle = $("authTitle");
+const authDescription = $("authDescription");
+const authSubmit = $("authSubmit");
+const authMessage = $("authMessage");
+const authSwitch = $("authSwitch");
+const nameField = $("nameField");
+const displayNameInput = $("displayName");
+const emailInput = $("email");
+const passwordInput = $("password");
+const askBtn = $("askBtn");
+const questionModal = $("questionModal");
+const closeQuestionModal = $("closeQuestionModal");
+const questionForm = $("questionForm");
+const questionTitleInput = $("questionTitle");
+const questionDetailsInput = $("questionDetails");
+const questionTopicInput = $("questionTopic");
+const questionMessage = $("questionMessage");
+const questionSubmit = $("questionSubmit");
+const questionList = $("questionList");
+const answersModal = $("answersModal");
+const closeAnswersModal = $("closeAnswersModal");
+const answersQuestionTitle = $("answersQuestionTitle");
+const answersQuestionBody = $("answersQuestionBody");
+const answersList = $("answersList");
+const answerForm = $("answerForm");
+const answerInput = $("answerInput");
+const answerMessage = $("answerMessage");
+const answerSubmit = $("answerSubmit");
 
 let activeQuestionId = null;
-
 let authMode = "login";
 let currentUser = null;
+let questionChannel = null;
 
-// MODAL HELPERS
 function showModal(modal) {
   modal.classList.add("active");
   modal.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
 }
-
 function hideModal(modal) {
   modal.classList.remove("active");
   modal.setAttribute("aria-hidden", "true");
-  if (!document.querySelector(".modal-overlay.active")) {
-    document.body.style.overflow = "";
-  }
+  if (!document.querySelector(".modal-overlay.active")) document.body.style.overflow = "";
 }
-
-function openAuthModal(mode = "login") {
-  setAuthMode(mode);
-  showModal(authModal);
-}
-
+function openAuthModal(mode = "login") { setAuthMode(mode); showModal(authModal); }
 function openQuestionModal() {
   questionMessage.textContent = "";
   questionMessage.className = "auth-message";
   questionForm.reset();
   showModal(questionModal);
 }
-
 closeModal.addEventListener("click", () => hideModal(authModal));
 closeQuestionModal.addEventListener("click", () => hideModal(questionModal));
 closeAnswersModal.addEventListener("click", () => hideModal(answersModal));
-
 [authModal, questionModal, answersModal].forEach(modal => {
-  modal.addEventListener("click", event => {
-    if (event.target === modal) hideModal(modal);
-  });
+  modal.addEventListener("click", event => { if (event.target === modal) hideModal(modal); });
 });
-
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    hideModal(authModal);
-    hideModal(questionModal);
-  }
+  if (event.key === "Escape") [authModal, questionModal, answersModal].forEach(hideModal);
 });
 
-// LOGIN / REGISTRATION MODE
 function setAuthMode(mode) {
   authMode = mode;
   authMessage.textContent = "";
   authMessage.className = "auth-message";
-
   if (mode === "register") {
     authTitle.textContent = "Create your account";
     authDescription.textContent = "Join ASKSPACE and start sharing knowledge.";
@@ -149,220 +92,170 @@ function setAuthMode(mode) {
     authSwitch.innerHTML = 'Don\'t have an account? <button type="button" id="switchAuth">Create account</button>';
   }
 }
+authSwitch.addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
 
-authSwitch.addEventListener("click", () => {
-  setAuthMode(authMode === "login" ? "register" : "login");
-});
-
-function getErrorMessage(error) {
-  const messages = {
-    "auth/email-already-in-use": "This email already has an account. Try logging in.",
-    "auth/invalid-email": "Please enter a valid email address.",
-    "auth/weak-password": "Your password must contain at least 6 characters.",
-    "auth/invalid-credential": "Incorrect email or password.",
-    "auth/user-not-found": "No account was found with this email.",
-    "auth/wrong-password": "Incorrect password.",
-    "auth/network-request-failed": "Network error. Check your internet connection.",
-    "permission-denied": "Database permission denied. Please try again later."
-  };
-  return messages[error.code] || "Something went wrong. Please try again.";
+function readableError(error) {
+  const message = error?.message || "";
+  if (message.includes("already registered")) return "This email already has an account. Try logging in.";
+  if (message.toLowerCase().includes("password")) return "Check your password. It must contain at least 6 characters.";
+  if (message.toLowerCase().includes("invalid login")) return "Incorrect email or password.";
+  if (message.toLowerCase().includes("network")) return "Network error. Check your internet connection.";
+  if (message.toLowerCase().includes("row-level security")) return "Permission denied. Please try again.";
+  return message || "Something went wrong. Please try again.";
 }
 
-// AUTH FORM
 authForm.addEventListener("submit", async event => {
   event.preventDefault();
-
   const email = emailInput.value.trim();
   const password = passwordInput.value;
   const displayName = displayNameInput.value.trim();
-
   if (authMode === "register" && !displayName) {
     authMessage.textContent = "Please enter your name.";
     return;
   }
-
   authSubmit.disabled = true;
   authSubmit.textContent = "Please wait...";
   authMessage.textContent = "";
-
   try {
     if (authMode === "register") {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(result.user, { displayName });
-
-      await setDoc(doc(db, "users", result.user.uid), {
-        userId: result.user.uid,
-        displayName,
-        email,
-        bio: "",
-        createdAt: serverTimestamp()
+      const { data, error } = await supabase.auth.signUp({
+        email, password, options: { data: { display_name: displayName } }
       });
+      if (error) throw error;
+      if (!data.session) {
+        authMessage.textContent = "Account created! Check your email to confirm your account, then log in.";
+        authMessage.classList.add("success");
+        return;
+      }
     } else {
-      await signInWithEmailAndPassword(auth, email, password);
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
     }
-
     authForm.reset();
     hideModal(authModal);
   } catch (error) {
-    authMessage.textContent = getErrorMessage(error);
+    authMessage.textContent = readableError(error);
   } finally {
     authSubmit.disabled = false;
     authSubmit.textContent = authMode === "register" ? "Create account" : "Log in";
   }
 });
 
-// UPDATE NAVIGATION WHEN USER LOGS IN OR OUT
-onAuthStateChanged(auth, user => {
+function displayName(user) {
+  return user?.user_metadata?.display_name || user?.email?.split("@")[0] || "ASKSPACE member";
+}
+async function updateNavigation(user) {
   currentUser = user;
-
   if (user) {
-    navActions.innerHTML = `
-      <span class="user-greeting"></span>
-      <button class="login-btn" id="logoutBtn">Log out</button>
-    `;
-    navActions.querySelector(".user-greeting").textContent =
-      "Hi, " + (user.displayName || "Member");
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-      } catch (error) {
-        alert("Unable to log out. Please try again.");
-      }
+    navActions.innerHTML = '<span class="user-greeting"></span><button class="login-btn" id="logoutBtn">Log out</button>';
+    navActions.querySelector(".user-greeting").textContent = "Hi, " + displayName(user);
+    $("logoutBtn").addEventListener("click", async () => {
+      const { error } = await supabase.auth.signOut();
+      if (error) alert("Unable to log out. Please try again.");
     });
   } else {
-    navActions.innerHTML = `
-      <button class="login-btn" id="loginBtn">Log in</button>
-      <button class="signup-btn" id="signupBtn">Join ASKSPACE</button>
-    `;
-    document.getElementById("loginBtn").addEventListener("click", () => openAuthModal("login"));
-    document.getElementById("signupBtn").addEventListener("click", () => openAuthModal("register"));
+    navActions.innerHTML = '<button class="login-btn" id="loginBtn">Log in</button><button class="signup-btn" id="signupBtn">Join ASKSPACE</button>';
+    $("loginBtn").addEventListener("click", () => openAuthModal("login"));
+    $("signupBtn").addEventListener("click", () => openAuthModal("register"));
   }
-});
+}
+supabase.auth.onAuthStateChange((_event, session) => updateNavigation(session?.user || null));
+supabase.auth.getSession().then(({ data }) => updateNavigation(data.session?.user || null));
 
-// OPEN QUESTION COMPOSER
 askBtn.addEventListener("click", () => {
-  if (!currentUser) {
-    openAuthModal("register");
-    return;
-  }
+  if (!currentUser) { openAuthModal("register"); return; }
   openQuestionModal();
 });
 
-// PUBLISH A QUESTION TO FIRESTORE
 questionForm.addEventListener("submit", async event => {
   event.preventDefault();
-
-  if (!currentUser) {
-    hideModal(questionModal);
-    openAuthModal("login");
-    return;
-  }
-
+  if (!currentUser) { hideModal(questionModal); openAuthModal("login"); return; }
   const title = questionTitleInput.value.trim();
-  const details = questionDetailsInput.value.trim();
+  const body = questionDetailsInput.value.trim();
   const topic = questionTopicInput.value;
-
-  if (title.length < 8) {
-    questionMessage.textContent = "Please make your question at least 8 characters long.";
-    return;
-  }
-  if (details.length < 10) {
-    questionMessage.textContent = "Please add a little more detail (at least 10 characters).";
-    return;
-  }
-
+  if (title.length < 8) { questionMessage.textContent = "Please make your question at least 8 characters long."; return; }
+  if (body.length < 10) { questionMessage.textContent = "Please add a little more detail (at least 10 characters)."; return; }
   questionSubmit.disabled = true;
   questionSubmit.textContent = "Publishing...";
   questionMessage.textContent = "";
-
   try {
-    await addDoc(collection(db, "questions"), {
-      title,
-      body: details,
-      topic,
-      userId: currentUser.uid,
-      author: currentUser.displayName || "ASKSPACE member",
-      createdAt: serverTimestamp()
+    const { error } = await supabase.from("questions").insert({
+      title, body, topic, user_id: currentUser.id, author: displayName(currentUser)
     });
-
+    if (error) throw error;
     questionForm.reset();
     hideModal(questionModal);
+    await loadQuestions();
   } catch (error) {
-    console.error("Question publishing error:", error);
-    questionMessage.textContent = getErrorMessage(error);
+    questionMessage.textContent = readableError(error);
   } finally {
     questionSubmit.disabled = false;
     questionSubmit.textContent = "Publish question";
   }
 });
 
-// FORMAT QUESTION DATE
-function formatQuestionDate(timestamp) {
-  if (!timestamp || typeof timestamp.toDate !== "function") return "Just now";
-  return timestamp.toDate().toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric"
-  });
+function formatDate(value, withTime = false) {
+  if (!value) return "Just now";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Just now";
+  return date.toLocaleString(undefined, withTime
+    ? { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }
+    : { day: "numeric", month: "short", year: "numeric" });
 }
-
-// BUILD QUESTION CARDS SAFELY (using textContent, not HTML from users)
-function createQuestionCard(question, questionId) {
+function createQuestionCard(question) {
   const card = document.createElement("article");
   card.className = "question-card";
-
   const top = document.createElement("div");
   top.className = "question-card-top";
-
   const topic = document.createElement("span");
   topic.className = "question-topic";
   topic.textContent = question.topic || "General";
-
   const date = document.createElement("span");
   date.className = "question-date";
-  date.textContent = formatQuestionDate(question.createdAt);
-
+  date.textContent = formatDate(question.created_at);
   top.append(topic, date);
-
   const title = document.createElement("h3");
   title.textContent = question.title || "Untitled question";
-
   const body = document.createElement("p");
   body.textContent = question.body || "";
-
   const footer = document.createElement("div");
   footer.className = "question-card-footer";
-
   const author = document.createElement("a");
   author.className = "question-author";
   author.textContent = "Asked by " + (question.author || "ASKSPACE member");
-  if (question.userId) {
-    author.href = "profile.html?uid=" + encodeURIComponent(question.userId);
+  if (question.user_id) {
+    author.href = "profile.html?uid=" + encodeURIComponent(question.user_id);
     author.title = "View this member profile and follow them";
-  } else {
-    author.removeAttribute("href");
   }
-
   const answerButton = document.createElement("button");
   answerButton.type = "button";
   answerButton.className = "answer-open-btn";
   answerButton.textContent = "View answers / Answer";
-  answerButton.addEventListener("click", () => openAnswers(questionId, question));
-
+  answerButton.addEventListener("click", () => openAnswers(question.id, question));
   footer.append(author, answerButton);
   card.append(top, title, body, footer);
   return card;
 }
-
-function formatAnswerDate(timestamp) {
-  if (!timestamp || typeof timestamp.toDate !== "function") return "Just now";
-  return timestamp.toDate().toLocaleString(undefined, {
-    day: "numeric", month: "short", year: "numeric",
-    hour: "numeric", minute: "2-digit"
-  });
+async function loadQuestions() {
+  const { data, error } = await supabase.from("questions").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  questionList.replaceChildren();
+  if (!data?.length) {
+    const empty = document.createElement("div");
+    empty.className = "question-placeholder";
+    const icon = document.createElement("div");
+    icon.className = "placeholder-icon";
+    icon.textContent = "?";
+    const heading = document.createElement("h3");
+    heading.textContent = "Your next discovery starts here.";
+    const message = document.createElement("p");
+    message.textContent = "Be the first to ask a question in the community.";
+    empty.append(icon, heading, message);
+    questionList.append(empty);
+    return;
+  }
+  data.forEach(question => questionList.append(createQuestionCard(question)));
 }
-
 async function openAnswers(questionId, question) {
   activeQuestionId = questionId;
   answersQuestionTitle.textContent = question.title || "Question";
@@ -371,48 +264,32 @@ async function openAnswers(questionId, question) {
   answerMessage.className = "auth-message";
   answerForm.reset();
   answersList.replaceChildren();
-
   const loading = document.createElement("p");
   loading.className = "answers-empty";
   loading.textContent = "Loading answers...";
   answersList.append(loading);
   showModal(answersModal);
-
   try {
-    const answerQuery = query(
-      collection(db, "answers"),
-      where("questionId", "==", questionId)
-    );
-    const answerSnapshot = await getDocs(answerQuery);
+    const { data, error } = await supabase.from("answers").select("*").eq("question_id", questionId).order("created_at", { ascending: true });
+    if (error) throw error;
     answersList.replaceChildren();
-
-    if (answerSnapshot.empty) {
+    if (!data?.length) {
       const empty = document.createElement("p");
       empty.className = "answers-empty";
       empty.textContent = "No answers yet. Be the first to help.";
       answersList.append(empty);
       return;
     }
-
-    const answerDocs = answerSnapshot.docs.slice().sort((a, b) => {
-      const aTime = a.data().createdAt?.toMillis?.() || 0;
-      const bTime = b.data().createdAt?.toMillis?.() || 0;
-      return aTime - bTime;
-    });
-
-    answerDocs.forEach(answerDoc => {
-      const answer = answerDoc.data();
+    data.forEach(answer => {
       const item = document.createElement("article");
       item.className = "answer-card";
-
       const meta = document.createElement("div");
       meta.className = "answer-meta";
       const author = document.createElement("strong");
       author.textContent = answer.author || "ASKSPACE member";
       const date = document.createElement("span");
-      date.textContent = formatAnswerDate(answer.createdAt);
+      date.textContent = formatDate(answer.created_at, true);
       meta.append(author, date);
-
       const content = document.createElement("p");
       content.textContent = answer.body || "";
       item.append(meta, content);
@@ -423,112 +300,71 @@ async function openAnswers(questionId, question) {
     answersList.replaceChildren();
     const failed = document.createElement("p");
     failed.className = "answers-empty";
-    failed.textContent = "Could not load answers. Please try again.";
+    failed.textContent = "Could not load answers: " + readableError(error);
     answersList.append(failed);
   }
 }
-
 answerForm.addEventListener("submit", async event => {
   event.preventDefault();
-
   if (!currentUser) {
     hideModal(answersModal);
     openAuthModal("login");
-    answerMessage.textContent = "Please log in to answer this question.";
     return;
   }
-
   const body = answerInput.value.trim();
-  if (body.length < 2) {
-    answerMessage.textContent = "Please write a little more before posting.";
-    return;
-  }
+  if (body.length < 2) { answerMessage.textContent = "Please write a little more before posting."; return; }
   if (!activeQuestionId) return;
-
   answerSubmit.disabled = true;
   answerSubmit.textContent = "Posting...";
   answerMessage.textContent = "";
-
   try {
-    const answerRef = await addDoc(collection(db, "answers"), {
-      questionId: activeQuestionId,
-      body,
-      userId: currentUser.uid,
-      author: currentUser.displayName || "ASKSPACE member",
-      createdAt: serverTimestamp()
+    const { data: question, error: questionError } = await supabase.from("questions").select("user_id,title").eq("id", activeQuestionId).single();
+    if (questionError) throw questionError;
+    const { error } = await supabase.from("answers").insert({
+      question_id: activeQuestionId, body, user_id: currentUser.id, author: displayName(currentUser)
     });
-
-    const questionSnapshot = await getDoc(doc(db, "questions", activeQuestionId));
-    if (questionSnapshot.exists()) {
-      const questionOwner = questionSnapshot.data().userId;
-      if (questionOwner && questionOwner !== currentUser.uid) {
-        await setDoc(doc(db, "notifications", "answer_" + answerRef.id), {
-          recipientUid: questionOwner,
-          actorUid: currentUser.uid,
-          actorName: currentUser.displayName || "An ASKSPACE member",
-          type: "answer",
-          message: (currentUser.displayName || "Someone") + " answered your question: " + (questionSnapshot.data().title || "your question"),
-          targetId: activeQuestionId,
-          createdAt: Date.now(),
-          read: false
-        });
-      }
+    if (error) throw error;
+    if (question.user_id && question.user_id !== currentUser.id) {
+      const { error: notificationError } = await supabase.from("notifications").insert({
+        recipient_uid: question.user_id,
+        actor_uid: currentUser.id,
+        actor_name: displayName(currentUser),
+        type: "answer",
+        message: displayName(currentUser) + " answered your question: " + (question.title || "your question"),
+        target_id: activeQuestionId,
+        is_read: false
+      });
+      if (notificationError) console.warn("Notification could not be saved:", notificationError.message);
     }
     answerForm.reset();
-    const questionTitle = answersQuestionTitle.textContent;
-    const questionBody = answersQuestionBody.textContent;
-    await openAnswers(activeQuestionId, { title: questionTitle, body: questionBody });
+    await openAnswers(activeQuestionId, { title: answersQuestionTitle.textContent, body: answersQuestionBody.textContent });
   } catch (error) {
-    console.error("Answer publishing error:", error);
-    answerMessage.textContent = getErrorMessage(error);
+    answerMessage.textContent = readableError(error);
   } finally {
     answerSubmit.disabled = false;
     answerSubmit.textContent = "Post answer";
   }
 });
 
-// LIVE QUESTION FEED
-const questionsQuery = query(collection(db, "questions"), orderBy("createdAt", "desc"));
-
-onSnapshot(questionsQuery, snapshot => {
-  questionList.replaceChildren();
-
-  if (snapshot.empty) {
-    const empty = document.createElement("div");
-    empty.className = "question-placeholder";
-
-    const icon = document.createElement("div");
-    icon.className = "placeholder-icon";
-    icon.textContent = "?";
-
-    const heading = document.createElement("h3");
-    heading.textContent = "Your next discovery starts here.";
-
-    const message = document.createElement("p");
-    message.textContent = "Be the first to ask a question in the community.";
-
-    empty.append(icon, heading, message);
-    questionList.append(empty);
-    return;
+async function startQuestionFeed() {
+  try {
+    await loadQuestions();
+  } catch (error) {
+    console.error("Question feed error:", error);
+    questionList.textContent = "Unable to load questions. " + readableError(error);
   }
+  if (questionChannel) await supabase.removeChannel(questionChannel);
+  questionChannel = supabase.channel("askspace-question-feed")
+    .on("postgres_changes", { event: "*", schema: "public", table: "questions" }, () => {
+      loadQuestions().catch(error => console.error(error));
+    }).subscribe();
+}
+startQuestionFeed();
 
-  snapshot.forEach(questionDoc => {
-    questionList.append(createQuestionCard(questionDoc.data(), questionDoc.id));
-  });
-}, error => {
-  console.error("Question feed error:", error);
-  questionList.innerHTML = '<div class="question-placeholder"><h3>Unable to load questions</h3><p>Please refresh the page and try again.</p></div>';
-});
-
-// SMOOTH NAVIGATION
 document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.addEventListener("click", event => {
     const target = document.querySelector(link.getAttribute("href"));
-    if (target) {
-      event.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    if (target) { event.preventDefault(); target.scrollIntoView({ behavior: "smooth", block: "start" }); }
   });
 });
-
-console.log("ASKSPACE Firebase and question feed initialized.");
+console.log("ASKSPACE Supabase connection initialized.");
