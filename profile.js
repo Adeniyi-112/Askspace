@@ -93,7 +93,37 @@ async function loadPublicProfile() {
       return;
     }
 
-    const displayName = profile.display_name || "ASKSPACE member";
+    let displayName = profile.display_name || "";
+
+    // Older accounts may have an empty profile name. Recover the name
+    // saved with their questions/answers before using the generic fallback.
+    if (!displayName) {
+      const { data: questionAuthor } = await supabase
+        .from("questions")
+        .select("author")
+        .eq("user_id", viewedUid)
+        .not("author", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      displayName = questionAuthor?.author || "";
+    }
+
+    if (!displayName) {
+      const { data: answerAuthor } = await supabase
+        .from("answers")
+        .select("author")
+        .eq("user_id", viewedUid)
+        .not("author", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      displayName = answerAuthor?.author || "";
+    }
+
+    if (!displayName) displayName = "ASKSPACE member";
     nameEl.textContent = displayName;
     usernameEl.textContent = profile.username ? "@" + profile.username : "";
     bioEl.textContent = profile.bio || "";
