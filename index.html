@@ -16,6 +16,8 @@
       <a href="#home">Home</a>
       <a href="#questions">Questions</a>
       <a href="#topics">Topics</a>
+      <a href="#community">Community</a>
+      <a href="#polls">Polls</a>
       <a href="assistant.html">ASKSPACE AI</a>
       <a href="notifications.html">Notifications 🔔</a>
     </nav>
@@ -66,6 +68,60 @@
           <h3>Loading community questions</h3>
           <p>Just a moment.</p>
         </div>
+      </div>
+    </section>
+
+
+    <section class="community-section" id="community">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">FIND YOUR PEOPLE</span>
+          <h2>Community rooms</h2>
+          <p>Join a room and connect around what you enjoy.</p>
+        </div>
+      </div>
+      <div id="communityRoomList" class="community-room-grid" aria-live="polite">
+        <div class="feature-loading">Loading community rooms...</div>
+      </div>
+    </section>
+
+    <section class="polls-section" id="polls">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">YOUR VOICE COUNTS</span>
+          <h2>Quick polls</h2>
+          <p>Share your opinion and see what the community thinks.</p>
+        </div>
+        <button class="ask-btn" id="createPollBtn" type="button">+ Create a poll</button>
+      </div>
+      <div id="pollList" class="poll-list" aria-live="polite">
+        <div class="feature-loading">Loading polls...</div>
+      </div>
+      <div class="poll-create-panel" id="pollCreatePanel" hidden>
+        <form id="pollForm">
+          <h3>Create a quick poll</h3>
+          <div class="form-field">
+            <label for="pollQuestion">Your poll question</label>
+            <input id="pollQuestion" type="text" maxlength="180" placeholder="What would you like to ask?" required>
+          </div>
+          <div class="form-field">
+            <label for="pollOptionOne">Option 1</label>
+            <input id="pollOptionOne" type="text" maxlength="90" placeholder="First option" required>
+          </div>
+          <div class="form-field">
+            <label for="pollOptionTwo">Option 2</label>
+            <input id="pollOptionTwo" type="text" maxlength="90" placeholder="Second option" required>
+          </div>
+          <div class="form-field">
+            <label for="pollOptionThree">Option 3 (optional)</label>
+            <input id="pollOptionThree" type="text" maxlength="90" placeholder="Third option">
+          </div>
+          <p class="auth-message" id="pollMessage" role="status"></p>
+          <div class="poll-form-actions">
+            <button class="secondary-btn" id="cancelPollBtn" type="button">Cancel</button>
+            <button class="auth-submit" id="publishPollBtn" type="submit">Publish poll</button>
+          </div>
+        </form>
       </div>
     </section>
 
