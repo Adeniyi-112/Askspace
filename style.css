@@ -537,3 +537,10 @@ body.design-violet {
 @media (prefers-reduced-motion: reduce) {
   .question-card, .topic-card, .login-btn, .signup-btn, .primary-btn, .secondary-btn, .ask-btn { transition: none; }
 }
+
+
+/* Require authentication before showing the ASKSPACE dashboard */
+body.auth-locked { overflow: hidden; }
+body.auth-locked > *:not(#authModal) { visibility: hidden; }
+body.auth-locked #authModal { display: flex; }
+body.auth-locked #authModal .close-modal { display: none; }
