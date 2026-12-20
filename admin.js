@@ -1,30 +1,18 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, deleteDoc, doc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+const SUPABASE_URL = "https://fqhmiffjtljntqxvkxuz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kbSbQhoZljENFYMgPrpa6A_6JwNnNSo";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const ADMIN_EMAIL = "adeniyiayomide946@gmail.com";
-const firebaseConfig = {
-  apiKey: "AIzaSyClSUbHAEYOa2B_RFQRe6jGA2tEaO52Hls",
-  authDomain: "askspace-5e2c2.firebaseapp.com",
-  projectId: "askspace-5e2c2",
-  storageBucket: "askspace-5e2c2.firebasestorage.app",
-  messagingSenderId: "706648966458",
-  appId: "1:706648966458:web:3f139786a48ea196073c03",
-  measurementId: "G-DEZM5WHVRY"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const loginPanel = document.getElementById("loginPanel");
-const dashboard = document.getElementById("dashboard");
-const loginForm = document.getElementById("adminLoginForm");
-const loginStatus = document.getElementById("loginStatus");
-const loginButton = document.getElementById("loginButton");
-const dashboardStatus = document.getElementById("dashboardStatus");
 
-function isAdmin(user) {
-  return !!user && (user.email || "").toLowerCase() === ADMIN_EMAIL;
-}
+const $ = id => document.getElementById(id);
+const loginPanel = $("loginPanel");
+const dashboard = $("dashboard");
+const loginForm = $("adminLoginForm");
+const loginStatus = $("loginStatus");
+const loginButton = $("loginButton");
+const dashboardStatus = $("dashboardStatus");
+
 function showMessage(element, message) { element.textContent = message; }
 function addEmpty(container, message) {
   const p = document.createElement("p");
@@ -32,7 +20,7 @@ function addEmpty(container, message) {
   p.textContent = message;
   container.replaceChildren(p);
 }
-function addRecord(container, title, detail, onRemove, removeLabel = "Delete") {
+function addRecord(container, title, detail, onRemove) {
   const item = document.createElement("article");
   item.className = "record";
   const info = document.createElement("div");
@@ -45,59 +33,76 @@ function addRecord(container, title, detail, onRemove, removeLabel = "Delete") {
   if (onRemove) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = removeLabel;
+    button.textContent = "Delete";
     button.addEventListener("click", onRemove);
     item.append(button);
   }
   container.append(item);
 }
-async function removeRecord(path, id, label, buttonAction) {
+function errorText(error) {
+  if (error?.code === "PGRST116") return "Admin access is not enabled for this account yet.";
+  return error?.message || "Something went wrong.";
+}
+async function verifyAdmin(user) {
+  if (!user || (user.email || "").toLowerCase() !== ADMIN_EMAIL) return false;
+  const { data, error } = await supabase.rpc("is_admin");
+  if (error) throw error;
+  return data === true;
+}
+async function removeRecord(table, id, label) {
   if (!confirm("Delete this " + label + "? This cannot be undone.")) return;
-  await deleteDoc(doc(db, path, id));
-  if (buttonAction) await buttonAction();
+  const { error } = await supabase.from(table).delete().eq("id", id);
+  if (error) throw error;
+  await loadDashboard();
 }
 async function loadDashboard() {
   showMessage(dashboardStatus, "Loading dashboard data…");
-  const usersBox = document.getElementById("usersList");
-  const questionsBox = document.getElementById("questionsList");
-  const answersBox = document.getElementById("answersList");
   try {
-    const [usersSnap, questionsSnap, answersSnap] = await Promise.all([
-      getDocs(collection(db, "users")),
-      getDocs(query(collection(db, "questions"), orderBy("createdAt", "desc"), limit(100))),
-      getDocs(query(collection(db, "answers"), orderBy("createdAt", "desc"), limit(100)))
+    const [usersResult, questionsResult, answersResult] = await Promise.all([
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("questions").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("answers").select("*").order("created_at", { ascending: false }).limit(100)
     ]);
-    document.getElementById("userCount").textContent = usersSnap.size;
-    document.getElementById("questionCount").textContent = questionsSnap.size;
-    document.getElementById("answerCount").textContent = answersSnap.size;
+    for (const result of [usersResult, questionsResult, answersResult]) if (result.error) throw result.error;
+    const users = usersResult.data || [];
+    const questions = questionsResult.data || [];
+    const answers = answersResult.data || [];
+    $("userCount").textContent = users.length;
+    $("questionCount").textContent = questions.length;
+    $("answerCount").textContent = answers.length;
+
+    const usersBox = $("usersList");
     usersBox.replaceChildren();
-    usersSnap.forEach(entry => {
-      const data = entry.data();
-      addRecord(usersBox, data.displayName || "ASKSPACE member", data.email || entry.id);
-    });
-    if (usersSnap.empty) addEmpty(usersBox, "No members found.");
+    users.forEach(user => addRecord(usersBox, user.display_name || "ASKSPACE member", user.email || user.id));
+    if (!users.length) addEmpty(usersBox, "No members found.");
+
+    const questionsBox = $("questionsList");
     questionsBox.replaceChildren();
-    questionsSnap.forEach(entry => {
-      const data = entry.data();
-      addRecord(questionsBox, data.title || "Untitled question", (data.author || "Member") + " · " + (data.topic || "General") + "\n" + (data.body || ""), async () => {
-        try { await removeRecord("questions", entry.id, "question", loadDashboard); }
-        catch (error) { alert("Could not delete question: " + error.message); }
-      });
-    });
-    if (questionsSnap.empty) addEmpty(questionsBox, "No questions found.");
+    questions.forEach(question => addRecord(
+      questionsBox, question.title,
+      (question.author || "Member") + " · " + (question.topic || "General") + "\n" + (question.body || ""),
+      async () => { try { await removeRecord("questions", question.id, "question"); } catch (error) { alert("Could not delete question: " + errorText(error)); } }
+    ));
+    if (!questions.length) addEmpty(questionsBox, "No questions found.");
+
+    const answersBox = $("answersList");
     answersBox.replaceChildren();
-    answersSnap.forEach(entry => {
-      const data = entry.data();
-      addRecord(answersBox, data.author || "Member answer", data.body || "", async () => {
-        try { await removeRecord("answers", entry.id, "answer", loadDashboard); }
-        catch (error) { alert("Could not delete answer: " + error.message); }
-      });
-    });
-    if (answersSnap.empty) addEmpty(answersBox, "No answers found.");
+    answers.forEach(answer => addRecord(
+      answersBox, answer.author || "Member answer", answer.body || "",
+      async () => { try { await removeRecord("answers", answer.id, "answer"); } catch (error) { alert("Could not delete answer: " + errorText(error)); } }
+    ));
+    if (!answers.length) addEmpty(answersBox, "No answers found.");
+
+    const overview = $("overviewQuestions");
+    if (overview) {
+      overview.replaceChildren();
+      questions.slice(0, 5).forEach(question => addRecord(overview, question.title, (question.author || "Member") + " · " + (question.topic || "General")));
+      if (!questions.length) addEmpty(overview, "No questions found.");
+    }
     showMessage(dashboardStatus, "Dashboard updated.");
   } catch (error) {
     console.error("Admin dashboard load failed:", error);
-    showMessage(dashboardStatus, "Could not load dashboard. Check that the new Firestore rules have been published. (" + (error.code || error.message) + ")");
+    showMessage(dashboardStatus, "Could not load dashboard: " + errorText(error));
   }
 }
 loginForm.addEventListener("submit", async event => {
@@ -106,31 +111,47 @@ loginForm.addEventListener("submit", async event => {
   loginButton.textContent = "Signing in…";
   showMessage(loginStatus, "");
   try {
-    const email = document.getElementById("adminEmail").value.trim().toLowerCase();
-    const password = document.getElementById("adminPassword").value;
+    const email = $("adminEmail").value.trim().toLowerCase();
+    const password = $("adminPassword").value;
     if (email !== ADMIN_EMAIL) throw new Error("Use the authorized ASKSPACE admin email.");
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    showMessage(loginStatus, error.message || "Admin sign-in failed.");
-  } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "Sign in";
-  }
-});
-document.getElementById("logoutButton").addEventListener("click", () => signOut(auth));
-document.getElementById("refreshButton").addEventListener("click", loadDashboard);
-onAuthStateChanged(auth, async user => {
-  if (user && isAdmin(user)) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (!await verifyAdmin(data.user)) {
+      await supabase.auth.signOut();
+      throw new Error("This account is not yet enabled as an ASKSPACE administrator.");
+    }
     loginPanel.hidden = true;
     dashboard.hidden = false;
-    document.getElementById("adminIdentity").textContent = user.email;
+    $("adminIdentity").textContent = email;
     await loadDashboard();
-  } else {
-    dashboard.hidden = true;
-    loginPanel.hidden = false;
-    if (user) {
-      await signOut(auth);
-      showMessage(loginStatus, "This account is not authorized for ASKSPACE admin access.");
-    }
+  } catch (error) {
+    showMessage(loginStatus, errorText(error));
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Enter control room";
   }
 });
+$("logoutButton").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  dashboard.hidden = true;
+  loginPanel.hidden = false;
+});
+$("refreshButton").addEventListener("click", loadDashboard);
+
+async function restoreAdminSession() {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return;
+  try {
+    if (await verifyAdmin(data.session.user)) {
+      loginPanel.hidden = true;
+      dashboard.hidden = false;
+      $("adminIdentity").textContent = data.session.user.email;
+      await loadDashboard();
+    } else {
+      await supabase.auth.signOut();
+    }
+  } catch (error) {
+    showMessage(loginStatus, errorText(error));
+  }
+}
+restoreAdminSession();
