@@ -60,14 +60,18 @@ function openQuestionModal() {
   questionForm.reset();
   showModal(questionModal);
 }
-closeModal.addEventListener("click", () => hideModal(authModal));
+closeModal.addEventListener("click", () => { if (currentUser) hideModal(authModal); });
 closeQuestionModal.addEventListener("click", () => hideModal(questionModal));
 closeAnswersModal.addEventListener("click", () => hideModal(answersModal));
 [authModal, questionModal, answersModal].forEach(modal => {
-  modal.addEventListener("click", event => { if (event.target === modal) hideModal(modal); });
+  modal.addEventListener("click", event => {
+    if (event.target === modal && (modal !== authModal || currentUser)) hideModal(modal);
+  });
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") [authModal, questionModal, answersModal].forEach(hideModal);
+  if (event.key === "Escape") {
+    if (currentUser) [authModal, questionModal, answersModal].forEach(hideModal);
+  }
 });
 
 function setAuthMode(mode) {
@@ -159,8 +163,21 @@ async function updateNavigation(user) {
     $("signupBtn").addEventListener("click", () => openAuthModal("register"));
   }
 }
-supabase.auth.onAuthStateChange((_event, session) => updateNavigation(session?.user || null));
-supabase.auth.getSession().then(({ data }) => updateNavigation(data.session?.user || null));
+function applyAuthGate(user) {
+  updateNavigation(user);
+  if (user) {
+    document.body.classList.remove("auth-locked");
+    hideModal(authModal);
+  } else {
+    document.body.classList.add("auth-locked");
+    openAuthModal("login");
+  }
+}
+supabase.auth.onAuthStateChange((_event, session) => applyAuthGate(session?.user || null));
+supabase.auth.getSession().then(({ data, error }) => {
+  if (error) console.error("Session check failed:", error);
+  applyAuthGate(data?.session?.user || null);
+});
 
 askBtn.addEventListener("click", () => {
   if (!currentUser) { openAuthModal("register"); return; }
