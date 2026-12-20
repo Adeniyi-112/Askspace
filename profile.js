@@ -1,141 +1,176 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, collection, query, where, getDocs, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyClSUbHAEYOa2B_RFQRe6jGA2tEaO52Hls",
-  authDomain: "askspace-5e2c2.firebaseapp.com",
-  projectId: "askspace-5e2c2",
-  storageBucket: "askspace-5e2c2.firebasestorage.app",
-  messagingSenderId: "706648966458",
-  appId: "1:706648966458:web:3f139786a48ea196073c03",
-  measurementId: "G-DEZM5WHVRY"
-};
+const SUPABASE_URL = "https://fqhmiffjtljntqxvkxuz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kbSbQhoZljENFYMgPrpa6A_6JwNnNSo";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
-const follows = collection(db, "follows");
 const followButton = document.getElementById("followButton");
 const followerCountEl = document.getElementById("followerCount");
 const followingCountEl = document.getElementById("followingCount");
-let viewedUid = "";
 const avatar = document.getElementById("publicAvatar");
 const nameEl = document.getElementById("publicName");
 const usernameEl = document.getElementById("publicUsername");
 const bioEl = document.getElementById("publicBio");
 const statusEl = document.getElementById("profileStatus");
 
-async function loadPublicProfile() {
-  const uid = new URLSearchParams(window.location.search).get("uid");
-  viewedUid = uid || "";
-  if (!uid || uid.length > 128) {
-    nameEl.textContent = "Profile not found";
-    statusEl.textContent = "This profile link is missing or invalid.";
-    return;
-  }
-  try {
-    const profileDoc = await getDoc(doc(db, "userProfiles", uid));
-    if (!profileDoc.exists()) {
-      nameEl.textContent = "Profile not found";
-      statusEl.textContent = "This member has not created a public profile yet.";
-      return;
-    }
-    const profile = profileDoc.data();
-    const displayName = typeof profile.displayName === "string" ? profile.displayName : "ASKSPACE member";
-    const username = typeof profile.username === "string" ? profile.username : "";
-    const photo = typeof profile.photoData === "string" ? profile.photoData : "";
-    nameEl.textContent = displayName;
-    usernameEl.textContent = username ? "@" + username : "";
-    bioEl.textContent = typeof profile.bio === "string" ? profile.bio : "";
-    avatar.replaceChildren();
-    if (photo) {
-      const image = document.createElement("img");
-      image.src = photo;
-      image.alt = "Profile picture";
-      image.onerror = () => { avatar.textContent = displayName.charAt(0).toUpperCase() || "?"; };
-      avatar.append(image);
-    } else {
+const viewedUid = new URLSearchParams(window.location.search).get("uid") || "";
+let currentUser = null;
+let isFollowing = false;
+
+function showAvatar(profile) {
+  const displayName = profile.display_name || "ASKSPACE member";
+  avatar.replaceChildren();
+  if (profile.photo_data) {
+    const image = document.createElement("img");
+    image.src = profile.photo_data;
+    image.alt = "Profile picture";
+    image.onerror = () => {
+      avatar.replaceChildren();
       avatar.textContent = displayName.charAt(0).toUpperCase() || "?";
-    }
-    statusEl.textContent = "ASKSPACE member";
-    document.title = displayName + " | ASKSPACE";
-    await refreshFollowStats();
-    onAuthStateChanged(auth, user => updateFollowButton(user));
-  } catch (error) {
-    console.error("Could not load public profile:", error);
-    nameEl.textContent = "Unable to load profile";
-    statusEl.textContent = "Firestore error: " + (error.code || error.message || "unknown error");
-  }
-}
-loadPublicProfile();
-async function refreshFollowStats() {
-  if (!viewedUid) return;
-  try {
-    const followersQuery = query(follows, where("followingUid", "==", viewedUid));
-    const followingQuery = query(follows, where("followerUid", "==", viewedUid));
-    const [followers, following] = await Promise.all([getDocs(followersQuery), getDocs(followingQuery)]);
-    followerCountEl.textContent = String(followers.size);
-    followingCountEl.textContent = String(following.size);
-  } catch (error) {
-    console.error("Could not load follow counts:", error);
-    statusEl.textContent = "Profile loaded, but follow counts could not load.";
+    };
+    avatar.append(image);
+  } else {
+    avatar.textContent = displayName.charAt(0).toUpperCase() || "?";
   }
 }
 
-function updateFollowButton(user) {
-  if (!viewedUid || !user || user.uid === viewedUid) {
+async function refreshFollowStats() {
+  const [followers, following] = await Promise.all([
+    supabase.from("follows").select("id", { count: "exact", head: true }).eq("following_uid", viewedUid),
+    supabase.from("follows").select("id", { count: "exact", head: true }).eq("follower_uid", viewedUid)
+  ]);
+  if (followers.error) throw followers.error;
+  if (following.error) throw following.error;
+  followerCountEl.textContent = String(followers.count ?? 0);
+  followingCountEl.textContent = String(following.count ?? 0);
+}
+
+async function updateFollowButton() {
+  if (!currentUser || currentUser.id === viewedUid) {
     followButton.hidden = true;
     return;
   }
   followButton.hidden = false;
-  const followId = user.uid + "_" + viewedUid;
-  getDoc(doc(db, "follows", followId)).then(snapshot => {
-    if (!followButton.isConnected) return;
-    followButton.textContent = snapshot.exists() ? "Following" : "Follow";
-    followButton.classList.toggle("following", snapshot.exists());
+  followButton.disabled = true;
+  const { data, error } = await supabase
+    .from("follows")
+    .select("id")
+    .eq("follower_uid", currentUser.id)
+    .eq("following_uid", viewedUid)
+    .maybeSingle();
+
+  if (error) {
+    statusEl.textContent = "Could not check follow status. Please refresh.";
     followButton.disabled = false;
-  }).catch(error => {
-    console.error("Follow status error:", error);
-    followButton.textContent = "Follow";
-  });
+    return;
+  }
+  isFollowing = Boolean(data);
+  followButton.textContent = isFollowing ? "Following" : "Follow";
+  followButton.classList.toggle("following", isFollowing);
+  followButton.disabled = false;
+}
+
+async function loadPublicProfile() {
+  if (!viewedUid || viewedUid.length > 64) {
+    nameEl.textContent = "Profile not found";
+    statusEl.textContent = "This profile link is missing or invalid.";
+    followButton.hidden = true;
+    return;
+  }
+
+  try {
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("id, display_name, username, bio, photo_data")
+      .eq("id", viewedUid)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!profile) {
+      nameEl.textContent = "Profile not found";
+      statusEl.textContent = "This member has not created a public profile yet.";
+      followButton.hidden = true;
+      return;
+    }
+
+    const displayName = profile.display_name || "ASKSPACE member";
+    nameEl.textContent = displayName;
+    usernameEl.textContent = profile.username ? "@" + profile.username : "";
+    bioEl.textContent = profile.bio || "";
+    showAvatar(profile);
+    statusEl.textContent = "ASKSPACE member";
+    document.title = displayName + " | ASKSPACE";
+
+    await refreshFollowStats();
+    await updateFollowButton();
+  } catch (error) {
+    console.error("Could not load public profile:", error);
+    nameEl.textContent = "Unable to load profile";
+    statusEl.textContent = "Could not load profile: " + (error.message || "Please try again.");
+  }
 }
 
 followButton.addEventListener("click", async () => {
-  const user = auth.currentUser;
-  if (!user || !viewedUid || user.uid === viewedUid) return;
-  const followId = user.uid + "_" + viewedUid;
-  const followRef = doc(db, "follows", followId);
+  if (!currentUser || !viewedUid || currentUser.id === viewedUid) return;
+
   followButton.disabled = true;
+  statusEl.textContent = "";
   try {
-    const existing = await getDoc(followRef);
-    if (existing.exists()) {
-      await deleteDoc(followRef);
-      followButton.textContent = "Follow";
-      followButton.classList.remove("following");
+    if (isFollowing) {
+      const { error } = await supabase
+        .from("follows")
+        .delete()
+        .eq("follower_uid", currentUser.id)
+        .eq("following_uid", viewedUid);
+      if (error) throw error;
+      isFollowing = false;
     } else {
-      await setDoc(followRef, {
-        followerUid: user.uid,
-        followingUid: viewedUid,
-        createdAt: Date.now()
+      const { error } = await supabase.from("follows").insert({
+        follower_uid: currentUser.id,
+        following_uid: viewedUid
       });
-      await setDoc(doc(db, "notifications", "follow_" + followId), {
-        recipientUid: viewedUid,
-        actorUid: user.uid,
-        actorName: user.displayName || "An ASKSPACE member",
+      if (error) throw error;
+
+      const { data: actorProfile } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+      const actorName = actorProfile?.display_name || "An ASKSPACE member";
+
+      const { error: notificationError } = await supabase.from("notifications").insert({
+        recipient_uid: viewedUid,
+        actor_uid: currentUser.id,
+        actor_name: actorName,
         type: "follow",
-        message: (user.displayName || "Someone") + " started following you.",
-        createdAt: Date.now(),
-        read: false
+        message: actorName + " started following you.",
+        target_id: viewedUid,
+        is_read: false
       });
-      followButton.textContent = "Following";
-      followButton.classList.add("following");
+      if (notificationError) console.warn("Follow saved, but notification could not be sent:", notificationError);
+      isFollowing = true;
     }
+
+    followButton.textContent = isFollowing ? "Following" : "Follow";
+    followButton.classList.toggle("following", isFollowing);
     await refreshFollowStats();
   } catch (error) {
     console.error("Follow action failed:", error);
-    statusEl.textContent = "Could not update follow. Check Firestore rules.";
+    statusEl.textContent = "Could not update follow: " + (error.message || "Please try again.");
   } finally {
     followButton.disabled = false;
   }
 });
+
+async function startProfile() {
+  const { data } = await supabase.auth.getSession();
+  currentUser = data.session?.user || null;
+  await loadPublicProfile();
+
+  supabase.auth.onAuthStateChange(async (_event, session) => {
+    currentUser = session?.user || null;
+    await updateFollowButton();
+  });
+}
+
+startProfile();
