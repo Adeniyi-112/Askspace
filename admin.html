@@ -3,56 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101a35">
-  <title>ASKSPACE Admin</title>
+  <meta name="theme-color" content="#0b1224">
+  <title>ASKSPACE Control Room</title>
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <header class="admin-topbar">
-    <a class="brand" href="index.html">ASK<span>SPACE</span> <small>ADMIN</small></a>
-    <a href="index.html">View website ↗</a>
-  </header>
-  <main class="admin-wrap">
-    <section class="login-card" id="loginPanel">
-      <p class="eyebrow">PRIVATE ADMIN AREA</p>
-      <h1>Admin sign in</h1>
-      <p>Sign in with the authorized administrator account.</p>
-      <form id="adminLoginForm">
-        <label for="adminEmail">Email</label>
-        <input id="adminEmail" type="email" autocomplete="username" required>
-        <label for="adminPassword">Password</label>
-        <input id="adminPassword" type="password" autocomplete="current-password" required>
-        <p class="status" id="loginStatus" role="status"></p>
-        <button type="submit" id="loginButton">Sign in</button>
-      </form>
-    </section>
-
-    <section id="dashboard" hidden>
-      <div class="welcome-row">
-        <div><p class="eyebrow">CONTROL CENTRE</p><h1>Admin dashboard</h1><p id="adminIdentity"></p></div>
-        <button class="secondary" id="logoutButton">Log out</button>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">ASK<span>SPACE</span><small>CONTROL ROOM</small></a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="side-nav" aria-label="Admin sections">
+        <button class="nav-item active" data-view="overview"><span>▦</span> Overview</button>
+        <button class="nav-item" data-view="questions"><span>◉</span> Questions</button>
+        <button class="nav-item" data-view="answers"><span>↳</span> Answers</button>
+        <button class="nav-item" data-view="members"><span>♙</span> Members</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-note"><span class="secure-dot"></span><div><strong>Secure session</strong><small>Administrator access</small></div></div>
+        <a href="index.html" class="site-link">↗ View ASKSPACE</a>
       </div>
-      <p class="status" id="dashboardStatus" role="status">Loading dashboard…</p>
-      <div class="stats">
-        <article><span>Members</span><strong id="userCount">—</strong></article>
-        <article><span>Questions</span><strong id="questionCount">—</strong></article>
-        <article><span>Answers</span><strong id="answerCount">—</strong></article>
-      </div>
-      <section class="panel">
-        <div class="panel-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Questions</h2></div><button class="secondary" id="refreshButton">Refresh</button></div>
-        <div id="questionsList" class="record-list"></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <div><p class="eyebrow">ASKSPACE ADMINISTRATION</p><h1 id="pageTitle">Overview</h1></div>
+        <div class="top-actions"><span class="admin-email" id="adminIdentity"></span><button class="quiet-button" id="refreshButton">↻ Refresh</button><button class="logout-button" id="logoutButton">Log out</button></div>
+      </header>
+      <section class="login-wrap" id="loginPanel">
+        <div class="login-card">
+          <div class="login-mark">A</div><p class="eyebrow">RESTRICTED ACCESS</p><h2>Welcome back.</h2>
+          <p class="muted">Sign in with the authorized ASKSPACE administrator account.</p>
+          <form id="adminLoginForm">
+            <label for="adminEmail">Administrator email</label><input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required>
+            <label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Your password" required>
+            <p class="status" id="loginStatus" role="status"></p><button class="primary-button full" type="submit" id="loginButton">Enter control room</button>
+          </form>
+        </div>
       </section>
-      <section class="panel">
-        <p class="eyebrow">COMMUNITY</p><h2>Recent answers</h2>
-        <div id="answersList" class="record-list"></div>
+      <section id="dashboard" hidden>
+        <div class="status-line" id="dashboardStatus" role="status">Loading your workspace…</div>
+        <section class="view active" id="view-overview">
+          <div class="welcome-banner"><div><span class="eyebrow light">COMMUNITY SNAPSHOT</span><h2>Your community, at a glance.</h2><p>Monitor activity and keep ASKSPACE running smoothly.</p></div><div class="banner-symbol">✳</div></div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-icon blue">♙</span><p>Total members</p><strong id="userCount">—</strong><small>Registered accounts</small></article>
+            <article class="stat-card"><span class="stat-icon purple">◉</span><p>Total questions</p><strong id="questionCount">—</strong><small>Community discussions</small></article>
+            <article class="stat-card"><span class="stat-icon green">↳</span><p>Total answers</p><strong id="answerCount">—</strong><small>Shared responses</small></article>
+          </div>
+          <div class="content-card"><div class="section-head"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent questions</h2></div><button class="text-button" data-open-view="questions">View all →</button></div><div class="record-list" id="overviewQuestions"></div></div>
+        </section>
+        <section class="view" id="view-questions">
+          <div class="content-card"><div class="section-head"><div><p class="eyebrow">CONTENT MODERATION</p><h2>Community questions</h2><p class="muted">Review recent questions and remove content when necessary.</p></div></div><input class="search-input" id="questionSearch" type="search" placeholder="Search questions or authors…"><div class="record-list" id="questionsList"></div></div>
+        </section>
+        <section class="view" id="view-answers">
+          <div class="content-card"><div class="section-head"><div><p class="eyebrow">CONTENT MODERATION</p><h2>Community answers</h2><p class="muted">Review and manage recent answers.</p></div></div><input class="search-input" id="answerSearch" type="search" placeholder="Search answers or authors…"><div class="record-list" id="answersList"></div></div>
+        </section>
+        <section class="view" id="view-members">
+          <div class="content-card"><div class="section-head"><div><p class="eyebrow">COMMUNITY ACCOUNTS</p><h2>Registered members</h2><p class="muted">View the member profiles stored in ASKSPACE.</p></div></div><input class="search-input" id="memberSearch" type="search" placeholder="Search members…"><div class="record-list" id="usersList"></div></div>
+        </section>
+        <footer class="admin-footer">ASKSPACE Control Room <span>•</span> Keep the community helpful and respectful.</footer>
       </section>
-      <section class="panel">
-        <p class="eyebrow">ACCOUNTS</p><h2>Registered members</h2>
-        <div id="usersList" class="record-list"></div>
-      </section>
-      <p class="footnote">Admin access is checked using the signed-in Firebase account email and Firestore security rules.</p>
-    </section>
-  </main>
+    </main>
+  </div>
   <script type="module" src="admin.js"></script>
 </body>
 </html>
