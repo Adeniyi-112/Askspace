@@ -1,6 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocs, query, where, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase = createClient("https://fqhmiffjtljntqxvkxuz.supabase.co", "sb_publishable_kbSbQhoZljENFYMgPrpa6A_6JwNnNSo");
 
 const firebaseConfig = {
   apiKey: "AIzaSyClSUbHAEYOaB2_RFQRe6jGA2tEaO52Hls",
@@ -38,7 +40,7 @@ const profileUsername = document.getElementById("profileUsername");
 const profileBio = document.getElementById("profileBio");
 const publicProfileLink = document.getElementById("publicProfileLink");
 const profilePhotoFile = document.getElementById("profilePhotoFile");
-const userProfiles = collection(db, "userProfiles");
+let supabaseUser = null;
 let selectedPhotoData = "";
 const profileEmail = document.getElementById("profileEmail");
 const profilePreview = document.getElementById("profilePreview");
@@ -60,26 +62,25 @@ function paintProfileAvatar(container, name, photoURL) {
   }
 }
 
-function refreshProfileUI(user) {
-  const name = user?.displayName || "ASKSPACE member";
-  const photo = selectedPhotoData || user?.photoURL || "";
+function refreshProfileUI() {
+  const name = profileName.value || supabaseUser?.user_metadata?.display_name || "ASKSPACE member";
+  const photo = selectedPhotoData || currentProfilePhoto || "";
   paintProfileAvatar(profileMini, name, photo);
   paintProfileAvatar(profilePreview, name, photo);
-  profileEmail.textContent = user?.email || "";
-  profileOpen.disabled = !user;
+  profileEmail.textContent = supabaseUser?.email || "";
+  profileOpen.disabled = !supabaseUser;
 }
 
 function openProfile() {
-  if (!currentUser) return;
-  profileName.value = currentUser.displayName || "";
+  if (!supabaseUser) return;
+  profileName.value = profileName.value || supabaseUser.user_metadata?.display_name || "";
   profileUsername.value = currentUsername || "";
   profileBio.value = currentProfileBio || "";
-  selectedPhotoData = currentProfilePhoto || currentUser.photoURL || "";
   publicProfileLink.removeAttribute("href");
   publicProfileLink.hidden = true;
   profilePhotoFile.value = "";
   profileMessage.textContent = "";
-  refreshProfileUI(currentUser);
+  refreshProfileUI();
   profileModal.classList.add("open");
   profileModal.setAttribute("aria-hidden", "false");
 }
@@ -128,7 +129,7 @@ function compressProfileImage(file) {
 }
 profileForm.addEventListener("submit", async event => {
   event.preventDefault();
-  if (!currentUser) return;
+  if (!supabaseUser) return;
   const displayName = profileName.value.trim();
   const username = profileUsername.value.trim().toLowerCase();
   const bio = profileBio.value.trim().slice(0, 160);
@@ -141,39 +142,28 @@ profileForm.addEventListener("submit", async event => {
   profileSave.textContent = "Saving…";
   profileMessage.textContent = "";
   try {
-    await runTransaction(db, async transaction => {
-      const profileRef = doc(db, "userProfiles", currentUser.uid);
-      const usernameRef = doc(db, "usernames", username);
-      const usernameSnapshot = await transaction.get(usernameRef);
-      if (usernameSnapshot.exists() && usernameSnapshot.data().uid !== currentUser.uid) {
-        throw new Error("USERNAME_TAKEN");
-      }
-      if (currentUsername && currentUsername !== username) {
-        const oldUsernameRef = doc(db, "usernames", currentUsername);
-        const oldUsernameSnapshot = await transaction.get(oldUsernameRef);
-        if (oldUsernameSnapshot.exists() && oldUsernameSnapshot.data().uid === currentUser.uid) {
-          transaction.delete(oldUsernameRef);
-        }
-      }
-      transaction.set(usernameRef, { uid: currentUser.uid, username });
-      transaction.set(profileRef, {
-        uid: currentUser.uid,
-        displayName,
-        username,
-        bio,
-        photoData: selectedPhotoData || "",
-        updatedAt: Date.now()
-      }, { merge: true });
+    const { data: existing, error: lookupError } = await supabase
+      .from("profiles").select("id").eq("username", username).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing && existing.id !== supabaseUser.id) throw new Error("USERNAME_TAKEN");
+    const { error: saveError } = await supabase.from("profiles").upsert({
+      id: supabaseUser.id,
+      email: supabaseUser.email,
+      display_name: displayName,
+      username,
+      bio,
+      photo_data: selectedPhotoData || ""
+    }, { onConflict: "id" });
+    if (saveError) throw saveError;
+    const { data: authData, error: authError } = await supabase.auth.updateUser({
+      data: { display_name: displayName }
     });
-    await updateProfile(currentUser, { displayName });
+    if (authError) throw authError;
+    supabaseUser = authData.user || supabaseUser;
     currentProfilePhoto = selectedPhotoData;
     currentUsername = username;
     currentProfileBio = bio;
-    publicProfileLink.removeAttribute("href");
-    publicProfileLink.hidden = true;
-    await currentUser.reload();
-    currentUser = auth.currentUser;
-    refreshProfileUI(currentUser);
+    refreshProfileUI();
     profileMessage.style.color = "#21845d";
     profileMessage.textContent = "Your profile has been saved.";
     window.setTimeout(closeProfile, 900);
@@ -182,7 +172,7 @@ profileForm.addEventListener("submit", async event => {
     profileMessage.style.color = "#b83232";
     profileMessage.textContent = error.message === "USERNAME_TAKEN"
       ? "That username is already in use. Try another one."
-      : "Could not save your profile. Please try again.";
+      : (error.message || "Could not save your profile. Please try again.");
   } finally {
     profileSave.disabled = false;
     profileSave.textContent = "Save profile";
@@ -449,33 +439,11 @@ async function sendMessage(text) {
 onAuthStateChanged(auth, user => {
   currentUser = user;
   if (user) {
-    currentProfilePhoto = "";
-    getDoc(doc(db, "userProfiles", user.uid)).then(profileDoc => {
-      if (auth.currentUser?.uid !== user.uid) return;
-      if (profileDoc.exists()) {
-        const profile = profileDoc.data();
-        currentProfilePhoto = typeof profile.photoData === "string" ? profile.photoData : "";
-        currentUsername = typeof profile.username === "string" ? profile.username : "";
-        currentProfileBio = typeof profile.bio === "string" ? profile.bio : "";
-        if (profile.displayName && profile.displayName !== user.displayName) {
-          updateProfile(user, { displayName: profile.displayName }).catch(console.error);
-        }
-      }
-      selectedPhotoData = currentProfilePhoto;
-      refreshProfileUI(user);
-    }).catch(error => console.error("Profile load failed:", error));
-    refreshProfileUI(user);
     connectionLabel.textContent = "Signed in · Ready";
     loadHistory();
     setEnabled(true);
     loadCloudHistory();
   } else {
-    currentProfilePhoto = "";
-    currentUsername = "";
-    currentProfileBio = "";
-    selectedPhotoData = "";
-    refreshProfileUI(null);
-    closeProfile();
     connectionLabel.textContent = "Sign-in required";
     conversations = [];
     activeConversationId = null;
@@ -485,6 +453,44 @@ onAuthStateChanged(auth, user => {
     setEnabled(false);
   }
 });
+
+async function loadSupabaseProfile() {
+  const { data: sessionData, error } = await supabase.auth.getSession();
+  if (error) console.error("Supabase profile session failed:", error);
+  supabaseUser = sessionData?.session?.user || null;
+  if (!supabaseUser) {
+    refreshProfileUI();
+    return;
+  }
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("display_name, username, bio, photo_data")
+    .eq("id", supabaseUser.id)
+    .maybeSingle();
+  if (profileError) {
+    console.error("Supabase profile load failed:", profileError);
+  } else if (profile) {
+    profileName.value = profile.display_name || supabaseUser.user_metadata?.display_name || "";
+    currentUsername = profile.username || "";
+    currentProfileBio = profile.bio || "";
+    currentProfilePhoto = profile.photo_data || "";
+    selectedPhotoData = currentProfilePhoto;
+  }
+  refreshProfileUI();
+}
+supabase.auth.onAuthStateChange((_event, session) => {
+  supabaseUser = session?.user || null;
+  if (supabaseUser) loadSupabaseProfile();
+  else {
+    currentUsername = "";
+    currentProfileBio = "";
+    currentProfilePhoto = "";
+    selectedPhotoData = "";
+    refreshProfileUI();
+    closeProfile();
+  }
+});
+loadSupabaseProfile();
 
 form.addEventListener("submit", event => {
   event.preventDefault();
