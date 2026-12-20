@@ -3,7 +3,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://fqhmiffjtljntqxvkxuz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kbSbQhoZljENFYMgPrpa6A_6JwNnNSo";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const ADMIN_EMAIL = "adeniyiayomide946@gmail.com";
+const ADMIN_EMAIL = "adeniyijoshua916@gmail.com";
 
 const $ = id => document.getElementById(id);
 const loginPanel = $("loginPanel");
