@@ -12,6 +12,7 @@ const authForm = $("authForm");
 const authTitle = $("authTitle");
 const authDescription = $("authDescription");
 const authSubmit = $("authSubmit");
+const googleLoginBtn = $("googleLoginBtn");
 const authMessage = $("authMessage");
 const authSwitch = $("authSwitch");
 const nameField = $("nameField");
@@ -103,6 +104,23 @@ function setAuthMode(mode) {
   }
 }
 authSwitch.addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+
+googleLoginBtn.addEventListener("click", async () => {
+  googleLoginBtn.disabled = true;
+  googleLoginBtn.textContent = "Connecting to Google...";
+  authMessage.textContent = "";
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin }
+    });
+    if (error) throw error;
+  } catch (error) {
+    authMessage.textContent = readableError(error);
+    googleLoginBtn.disabled = false;
+    googleLoginBtn.innerHTML = '<span class="google-g" aria-hidden="true">G</span> Continue with Google';
+  }
+});
 
 function readableError(error) {
   const message = error?.message || "";
