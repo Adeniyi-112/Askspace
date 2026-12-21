@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "ASKSPACE",
+  "short_name": "ASKSPACE",
+  "description": "Ask questions, share knowledge and connect with curious minds.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101a35",
+  "theme_color": "#101a35",
+  "icons": [
+    {
+      "src": "/icons/askspace.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
