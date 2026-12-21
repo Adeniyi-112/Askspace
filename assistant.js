@@ -488,6 +488,7 @@ async function applySupabaseSession(session) {
     setEnabled(true);
     notice.hidden = true;
     await loadSupabaseProfile();
+    if (new URLSearchParams(window.location.search).get("profile") === "edit") openProfile();
   } else {
     connectionLabel.textContent = "Sign-in required";
     conversations = [];
