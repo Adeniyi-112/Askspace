@@ -888,3 +888,10 @@ body.auth-locked .welcome-intro{display:flex}
 .intro-install:hover{background:rgba(83,130,225,.2);border-color:rgba(119,165,255,.65);transform:translateY(-2px)}
 .intro-install span{font-size:17px}
 .intro-install:disabled{opacity:.65;cursor:default}
+
+
+/* ASKSPACE Google sign-in */
+.google-auth-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:48px;margin-top:14px;border:1px solid #d9e0eb;border-radius:10px;background:#fff;color:#26344d;font-size:14px;font-weight:750;cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.google-auth-btn:hover{background:#f7f9fc;border-color:#b9c7dc}
+.google-auth-btn:disabled{opacity:.65;cursor:wait}
+.google-g{display:grid;place-items:center;width:21px;height:21px;border:1px solid #e2e6ed;border-radius:50%;font:800 15px Arial,sans-serif;color:#4285f4;background:#fff}
