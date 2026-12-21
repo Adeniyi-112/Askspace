@@ -30,6 +30,82 @@ const profilePreview = document.getElementById("profilePreview");
 const profileMini = document.getElementById("profileMini");
 const profileMessage = document.getElementById("profileMessage");
 const profileSave = document.getElementById("profileSave");
+const voiceButton = document.getElementById("voiceButton");
+const voiceReplies = document.getElementById("voiceReplies");
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+let speechRecognition = null;
+let isListening = false;
+
+if (SpeechRecognitionAPI) {
+  speechRecognition = new SpeechRecognitionAPI();
+  speechRecognition.continuous = false;
+  speechRecognition.interimResults = false;
+  speechRecognition.lang = navigator.language || "en-US";
+  speechRecognition.onstart = () => {
+    isListening = true;
+    voiceButton.classList.add("listening");
+    voiceButton.textContent = "●";
+    composerHint.textContent = "Listening… speak now.";
+  };
+  speechRecognition.onresult = event => {
+    const transcript = Array.from(event.results || [])
+      .map(result => result[0]?.transcript || "")
+      .join(" ").trim();
+    if (transcript) {
+      input.value = transcript;
+      input.focus();
+      composerHint.textContent = "Voice captured. Check your words, then tap Send.";
+    }
+  };
+  speechRecognition.onerror = event => {
+    composerHint.textContent = event.error === "not-allowed"
+      ? "Microphone permission was blocked. Allow it in Chrome site settings."
+      : "Voice input could not start. Please try again or type your message.";
+  };
+  speechRecognition.onend = () => {
+    isListening = false;
+    voiceButton.classList.remove("listening");
+    voiceButton.textContent = "🎙";
+    if (currentUser && !busy && !input.value.trim()) {
+      composerHint.textContent = "Tap the microphone and speak, or type a message.";
+    }
+  };
+} else {
+  voiceButton.disabled = true;
+  voiceButton.title = "Voice input is not supported in this browser.";
+  voiceButton.setAttribute("aria-label", "Voice input is not supported in this browser");
+}
+
+voiceButton.addEventListener("click", () => {
+  if (!currentUser || busy || !speechRecognition) return;
+  if (isListening) {
+    speechRecognition.stop();
+    return;
+  }
+  try {
+    speechRecognition.start();
+  } catch (error) {
+    composerHint.textContent = "Voice input is already starting. Please wait a moment.";
+  }
+});
+
+voiceReplies.addEventListener("change", () => {
+  if (!voiceReplies.checked && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  composerHint.textContent = voiceReplies.checked
+    ? "Voice replies are on. ASKSPACE will read new answers aloud."
+    : "Voice replies are off.";
+});
+
+function speakReply(text) {
+  if (!voiceReplies.checked || !("speechSynthesis" in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  window.speechSynthesis.speak(utterance);
+}
 
 function paintProfileAvatar(container, name, photoURL) {
   container.replaceChildren();
@@ -354,6 +430,7 @@ function ensureConversation(text) {
 function setEnabled(enabled) {
   input.disabled = !enabled || busy;
   sendButton.disabled = !enabled || busy;
+  voiceButton.disabled = !enabled || busy || !speechRecognition;
   newChatButton.disabled = !enabled || busy;
   composerHint.textContent = busy ? "ASKSPACE Assistant is thinking…" :
     enabled ? "Chat history is saved on this device. Don't share private information." :
@@ -387,6 +464,7 @@ async function sendMessage(text) {
     if (!response.ok) throw new Error(data.error || "The assistant could not respond.");
     conversation.push({ role: "model", text: data.answer });
     addMessage("model", data.answer);
+    speakReply(data.answer);
     saveHistory();
   } catch (error) {
     const errorText = error.message || "Something went wrong. Please try again.";
