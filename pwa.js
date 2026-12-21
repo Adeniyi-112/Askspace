@@ -24,6 +24,7 @@ window.addEventListener("beforeinstallprompt", event => {
   installButtons().forEach(button => {
     button.textContent = "Install ASKSPACE app";
     button.disabled = false;
+    button.setAttribute("aria-label", "Install ASKSPACE app");
   });
 });
 
@@ -39,8 +40,10 @@ document.addEventListener("click", async event => {
 
   button.disabled = true;
   try {
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
+    const installEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    installEvent.prompt();
+    const choice = await installEvent.userChoice;
     if (choice?.outcome === "accepted") {
       installButtons().forEach(item => item.textContent = "Installing ASKSPACE…");
     } else {
@@ -51,7 +54,9 @@ document.addEventListener("click", async event => {
     showInstallHelp();
     installButtons().forEach(item => item.disabled = false);
   } finally {
-    deferredInstallPrompt = null;
+    installButtons().forEach(item => {
+      if (!window.matchMedia("(display-mode: standalone)").matches) item.disabled = false;
+    });
   }
 });
 
