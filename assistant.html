@@ -70,7 +70,9 @@
 
       <form class="composer" id="chatForm">
         <textarea id="messageInput" rows="1" maxlength="2500" placeholder="Ask ASKSPACE Assistant…" aria-label="Message" disabled></textarea>
+        <button class="voice-button" type="button" id="voiceButton" aria-label="Speak your message" title="Speak your message" disabled>🎙</button>
         <button type="submit" id="sendButton" disabled aria-label="Send message">↑</button>
+        <label class="voice-reply-toggle"><input type="checkbox" id="voiceReplies"> Read replies aloud</label>
         <p id="composerHint">Sign in to ASKSPACE to use the assistant.</p>
       </form>
     </section>
