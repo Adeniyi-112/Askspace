@@ -883,3 +883,8 @@ body.auth-locked .welcome-intro{display:flex}
 @keyframes introGlow{from{opacity:.45;transform:translateX(-50%) scale(.85)}to{opacity:.9;transform:translateX(-50%) scale(1.1)}}
 @media(max-width:480px){.welcome-intro{padding:26px 20px}.intro-mark{width:76px;height:76px;margin-bottom:21px}.intro-mark span{font-size:48px}.intro-wordmark{letter-spacing:-2.5px}.intro-copy{font-size:12px}.intro-footnote{font-size:8px;letter-spacing:1.4px}}
 @media(prefers-reduced-motion:reduce){.welcome-intro *,.welcome-intro:before,.welcome-intro:after{animation:none!important;transition:none!important}.intro-content{opacity:1;transform:none}}
+
+.intro-install{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,310px);min-height:48px;border:1px solid rgba(119,165,255,.35);border-radius:12px;color:#b9ceff;background:rgba(83,130,225,.10);font-size:12px;font-weight:800;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.intro-install:hover{background:rgba(83,130,225,.2);border-color:rgba(119,165,255,.65);transform:translateY(-2px)}
+.intro-install span{font-size:17px}
+.intro-install:disabled{opacity:.65;cursor:default}
