@@ -893,6 +893,9 @@ body.auth-locked .welcome-intro{display:flex}
 /* ASKSPACE Google sign-in button */
 .google-auth-btn {
   position: relative;
+  z-index: 5;
+  pointer-events: auto;
+  touch-action: manipulation;
   display: flex;
   align-items: center;
   justify-content: center;
