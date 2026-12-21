@@ -812,3 +812,23 @@ body.auth-locked #authModal .close-modal {
 .profile-online-status{display:flex;align-items:center;justify-content:center;gap:2px;margin:9px 0 0;color:#16865b;font-size:12px;font-weight:750}
 .profile-online-status[hidden]{display:none}
 @media(max-width:620px){.online-community{padding:14px 10px;font-size:12px}.online-community strong{font-size:18px}}
+
+
+/* ASKSPACE install-app action */
+.install-app-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #dce5ff;
+  border-radius: 9px;
+  color: #2858cb;
+  background: #f4f7ff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.install-app-btn:hover { background: #e9efff; }
+.install-app-btn:disabled { opacity: .7; cursor: default; }
+@media (max-width: 760px) {
+  .navbar { flex-wrap: wrap; }
+  .nav-actions { flex-wrap: wrap; }
+}
