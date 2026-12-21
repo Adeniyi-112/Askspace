@@ -14,6 +14,15 @@ const bioEl = document.getElementById("publicBio");
 const statusEl = document.getElementById("profileStatus");
 
 const viewedUid = new URLSearchParams(window.location.search).get("uid") || "";
+const onlineStatusEl = document.getElementById("profileOnlineStatus");
+
+function refreshViewedMemberStatus() {
+  if (!onlineStatusEl) return;
+  const online = Boolean(window.askspaceOnline?.userIds?.includes(viewedUid));
+  onlineStatusEl.hidden = !online;
+}
+window.addEventListener("askspace-presence-change", refreshViewedMemberStatus);
+refreshViewedMemberStatus();
 let currentUser = null;
 let isFollowing = false;
 
@@ -125,6 +134,7 @@ async function loadPublicProfile() {
 
     if (!displayName) displayName = "ASKSPACE member";
     nameEl.textContent = displayName;
+    refreshViewedMemberStatus();
     usernameEl.textContent = profile.username ? "@" + profile.username : "";
     bioEl.textContent = profile.bio || "";
     showAvatar(profile);
