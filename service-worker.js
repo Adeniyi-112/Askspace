@@ -1,4 +1,4 @@
-const CACHE_NAME = "askspace-shell-v1";
+const CACHE_NAME = "askspace-shell-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
