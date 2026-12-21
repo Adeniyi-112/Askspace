@@ -331,6 +331,7 @@ async function openAnswers(questionId, question) {
       meta.className = "answer-meta";
       const author = document.createElement("strong");
       author.textContent = answer.author || "ASKSPACE member";
+      addOnlineDot(author, answer.user_id);
       const date = document.createElement("span");
       date.textContent = formatDate(answer.created_at, true);
       meta.append(author, date);
