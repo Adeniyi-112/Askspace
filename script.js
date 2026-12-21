@@ -180,7 +180,7 @@ function displayName(user) {
 async function updateNavigation(user) {
   currentUser = user;
   if (user) {
-    navActions.innerHTML = '<span class="user-greeting"></span><button class="login-btn" id="logoutBtn">Log out</button>';
+    navActions.innerHTML = '<span class="user-greeting"></span><a class="login-btn" href="dashboard.html">Dashboard</a><button class="login-btn" id="logoutBtn">Log out</button>';
     navActions.querySelector(".user-greeting").textContent = "Hi, " + displayName(user);
     $("logoutBtn").addEventListener("click", async () => {
       const { error } = await supabase.auth.signOut();
