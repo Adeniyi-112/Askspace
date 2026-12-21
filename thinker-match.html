@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a35">
+  <meta name="description" content="Find ASKSPACE members who enjoy the same topics and discussions.">
+  <title>Thinker Match | ASKSPACE</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="thinker-match.css">
+</head>
+<body class="feature-page thinker-page">
+  <header class="navbar">
+    <a href="index.html" class="logo">ASK<span>SPACE</span></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="community.html">Community</a>
+      <a href="polls.html">Polls</a>
+      <a href="assistant.html">ASKSPACE AI</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+    <div class="nav-actions" id="thinkerNav"></div>
+  </header>
+
+  <main class="feature-main thinker-main">
+    <section class="feature-heading thinker-heading">
+      <span class="eyebrow">MEET MINDS LIKE YOURS</span>
+      <h1>Thinker Match<span>.</span></h1>
+      <p>Discover people who ask questions and explore the same topics as you. Matches are based on shared ASKSPACE discussion topics.</p>
+    </section>
+
+    <section class="thinker-controls" aria-label="Find thinkers">
+      <label class="thinker-search-wrap" for="thinkerSearch">
+        <span aria-hidden="true">⌕</span>
+        <input id="thinkerSearch" type="search" placeholder="Search names or usernames" autocomplete="off">
+      </label>
+      <label class="thinker-filter-wrap" for="topicFilter">
+        <span>Shared topic</span>
+        <select id="topicFilter"><option value="">All topics</option></select>
+      </label>
+      <button class="thinker-refresh" id="refreshMatches" type="button">Refresh matches</button>
+    </section>
+
+    <div class="thinker-summary" id="thinkerSummary" aria-live="polite">Finding people with interests like yours…</div>
+    <section class="thinker-grid" id="thinkerGrid" aria-live="polite">
+      <div class="thinker-loading"><span class="thinker-loader"></span><p>Finding your people…</p></div>
+    </section>
+    <p class="thinker-note">Your matches are based on topics from questions you've posted. Your email address is never shown here.</p>
+  </main>
+
+  <script type="module" src="thinker-match.js"></script>
+</body>
+</html>
