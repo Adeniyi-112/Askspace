@@ -116,3 +116,18 @@ body.dark-theme{--bg:#0b1120;--ink:#e8edf8;--line:#26334a;background:var(--bg);c
 .profile-online-status{display:flex;align-items:center;justify-content:center;gap:2px;margin:9px 0 0;color:#16865b;font-size:12px;font-weight:750}
 .profile-online-status[hidden]{display:none}
 @media(max-width:620px){.online-community{padding:14px 10px;font-size:12px}.online-community strong{font-size:18px}}
+
+
+/* ASKSPACE free browser voice chat controls */
+.composer{padding-right:104px;padding-bottom:54px}
+.composer .voice-button{right:57px;top:10px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #dce5f2;border-radius:10px;background:#fff;color:#315fc5;font-size:17px;cursor:pointer}
+.composer .voice-button:disabled{opacity:.45;cursor:not-allowed}
+.composer .voice-button.listening{background:#fff0f0;border-color:#f2bcbc;color:#c33;animation:voicePulse 1.2s ease-in-out infinite}
+.voice-reply-toggle{position:absolute;left:14px;bottom:7px;display:flex;align-items:center;gap:5px;color:#75819a;font-size:10px;cursor:pointer;min-height:28px}
+.voice-reply-toggle input{width:14px;height:14px;accent-color:#3978f6}
+.composer #composerHint{left:145px;right:12px;bottom:8px;text-align:right;line-height:1.35}
+@keyframes voicePulse{50%{box-shadow:0 0 0 5px rgba(195,51,51,.12)}}
+.dark-theme .composer .voice-button{background:#17243b;border-color:#34445f;color:#cfe0ff}
+.dark-theme .composer .voice-button.listening{background:#43252b;border-color:#8b424b;color:#ffd8dc}
+.dark-theme .voice-reply-toggle{color:#aab6cc}
+@media(max-width:480px){.composer{padding-right:96px}.composer .voice-button{right:54px}.voice-reply-toggle{font-size:9px}.composer #composerHint{left:137px;font-size:8px}}
