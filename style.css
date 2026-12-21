@@ -832,3 +832,5 @@ body.auth-locked #authModal .close-modal {
   .navbar { flex-wrap: wrap; }
   .nav-actions { flex-wrap: wrap; }
 }
+
+.install-auth-btn { width: 100%; margin-top: 12px; min-height: 46px; }
