@@ -211,6 +211,32 @@ questionForm.addEventListener("submit", async event => {
   }
 });
 
+function isMemberOnline(uid) {
+  return Boolean(uid && window.askspaceOnline?.userIds?.includes(uid));
+}
+function addOnlineDot(element, uid) {
+  if (!uid) return;
+  element.dataset.onlineUser = uid;
+  const dot = document.createElement("span");
+  dot.className = "online-dot";
+  dot.hidden = !isMemberOnline(uid);
+  dot.setAttribute("aria-label", dot.hidden ? "Offline" : "Online");
+  element.append(dot);
+}
+function refreshOnlineLabels() {
+  document.querySelectorAll("[data-online-user]").forEach(element => {
+    const dot = element.querySelector(".online-dot");
+    if (dot) {
+      dot.hidden = !isMemberOnline(element.dataset.onlineUser);
+      dot.setAttribute("aria-label", dot.hidden ? "Offline" : "Online");
+    }
+  });
+  const count = document.getElementById("onlineCount");
+  if (count) count.textContent = String(window.askspaceOnline?.count ?? 0);
+}
+window.addEventListener("askspace-presence-change", refreshOnlineLabels);
+refreshOnlineLabels();
+
 function formatDate(value, withTime = false) {
   if (!value) return "Just now";
   const date = new Date(value);
@@ -243,6 +269,7 @@ function createQuestionCard(question) {
   if (question.user_id) {
     author.href = "profile.html?uid=" + encodeURIComponent(question.user_id);
     author.title = "View this member profile and follow them";
+    addOnlineDot(author, question.user_id);
   }
   const answerButton = document.createElement("button");
   answerButton.type = "button";
