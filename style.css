@@ -890,8 +890,36 @@ body.auth-locked .welcome-intro{display:flex}
 .intro-install:disabled{opacity:.65;cursor:default}
 
 
-/* ASKSPACE Google sign-in */
-.google-auth-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:48px;margin-top:14px;border:1px solid #d9e0eb;border-radius:10px;background:#fff;color:#26344d;font-size:14px;font-weight:750;cursor:pointer;transition:background .2s ease,border-color .2s ease}
-.google-auth-btn:hover{background:#f7f9fc;border-color:#b9c7dc}
-.google-auth-btn:disabled{opacity:.65;cursor:wait}
-.google-g{display:grid;place-items:center;width:21px;height:21px;border:1px solid #e2e6ed;border-radius:50%;font:800 15px Arial,sans-serif;color:#4285f4;background:#fff}
+/* ASKSPACE Google sign-in button */
+.google-auth-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 15px;
+  padding: 0 18px;
+  border: 1px solid #d7deea;
+  border-radius: 11px;
+  background: #fff;
+  color: #26344d;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: .05px;
+  box-shadow: 0 2px 5px rgba(22, 39, 70, .035);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.google-auth-btn:hover {
+  background: #f8faff;
+  border-color: #aebfda;
+  box-shadow: 0 5px 15px rgba(22, 39, 70, .09);
+  transform: translateY(-1px);
+}
+.google-auth-btn:active { background: #eef3fb; transform: translateY(0) scale(.99); }
+.google-auth-btn:focus-visible { outline: 3px solid rgba(66, 133, 244, .28); outline-offset: 3px; }
+.google-auth-btn:disabled { opacity: .68; cursor: wait; transform: none; box-shadow: none; }
+.google-logo { display: block; flex: 0 0 22px; width: 22px; height: 22px; }
