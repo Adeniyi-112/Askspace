@@ -23,9 +23,25 @@ function addMessage(m){
 }
 window.addEventListener("askspace-presence-change",()=>{document.querySelectorAll("[data-online-user]").forEach(el=>{const dot=el.querySelector(".online-dot");if(dot)dot.hidden=!(window.askspaceOnline?.userIds||[]).includes(el.dataset.onlineUser);});});
 async function loadMessages(){
- const {data,error}=await supabase.from("room_messages").select("*").eq("room_id",roomId).order("created_at",{ascending:true}).limit(150);
- if(error)throw error;const list=$("messageList");list.replaceChildren();
- if(!data?.length){list.innerHTML='<p class="feature-empty">No messages yet. Start the conversation!</p>';return;}data.forEach(addMessage);
+ const list=$("messageList");
+ list.innerHTML='<p class="feature-loading">Loading messages...</p>';
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const {data,error}=await supabase.from("room_messages").select("*").eq("room_id",roomId).order("created_at",{ascending:true}).limit(150).abortSignal(controller.signal);
+  if(error)throw error;
+  list.replaceChildren();
+  if(!data?.length){list.innerHTML='<p class="feature-empty">No messages yet. Start the conversation!</p>';return;}
+  data.forEach(addMessage);
+  setStatus("");
+ }catch(error){
+  list.replaceChildren();
+  const note=document.createElement("p");note.className="feature-error";
+  note.textContent=error.name==="AbortError"?"Messages are taking too long to load. Check your connection and try again.":"Could not load messages: "+(error.message||"Please try again.");
+  const retry=document.createElement("button");retry.type="button";retry.className="room-join-btn";retry.textContent="Try again";
+  retry.addEventListener("click",()=>loadMessages());
+  list.append(note,retry);setStatus("Community messages could not be loaded.",true);
+ }finally{clearTimeout(timeout);}
 }
 function clearPreview(){
  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;recordedBlob=null;recordedChunks=[];
