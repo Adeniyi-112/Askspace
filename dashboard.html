@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a35">
+  <meta name="description" content="Your ASKSPACE account and activity dashboard.">
+  <title>My Dashboard | ASKSPACE</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="feature-page dashboard-page">
+  <header class="navbar">
+    <a href="index.html" class="logo">ASK<span>SPACE</span></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="community.html">Community</a>
+      <a href="assistant.html">ASKSPACE AI</a>
+    </nav>
+    <div class="nav-actions" id="dashboardNav"></div>
+  </header>
+  <main class="dashboard-main">
+    <section class="dashboard-heading">
+      <span class="eyebrow">YOUR ASKSPACE</span>
+      <h1>Your dashboard</h1>
+      <p>Keep track of your account and activity across the community.</p>
+    </section>
+    <section class="dashboard-profile-card" aria-live="polite">
+      <div class="dashboard-avatar" id="dashboardAvatar">?</div>
+      <div class="dashboard-profile-copy">
+        <span class="dashboard-kicker">ACCOUNT OVERVIEW</span>
+        <h2 id="dashboardName">Loading your account…</h2>
+        <p id="dashboardEmail"></p>
+        <p id="dashboardUsername" class="dashboard-username"></p>
+        <span class="dashboard-online" id="dashboardOnline"><i></i> Checking status…</span>
+      </div>
+      <a class="dashboard-edit-link" href="assistant.html">Manage profile</a>
+    </section>
+    <section class="dashboard-stats" aria-label="Your ASKSPACE activity">
+      <article class="dashboard-stat"><span class="dashboard-stat-icon">✦</span><strong id="aiUsage">—</strong><span>AI messages</span><small>Saved on this device</small></article>
+      <article class="dashboard-stat"><span class="dashboard-stat-icon">?</span><strong id="questionCount">—</strong><span>Questions asked</span><small>Your community posts</small></article>
+      <article class="dashboard-stat"><span class="dashboard-stat-icon">↗</span><strong id="answerCount">—</strong><span>Answers shared</span><small>Your contributions</small></article>
+      <article class="dashboard-stat"><span class="dashboard-stat-icon">◎</span><strong id="communityCount">—</strong><span>Communities joined</span><small>Rooms you're a member of</small></article>
+    </section>
+    <section class="dashboard-lower">
+      <article class="dashboard-panel">
+        <div class="dashboard-panel-heading"><div><span class="dashboard-kicker">YOUR PROFILE</span><h3>About your account</h3></div></div>
+        <div class="dashboard-detail-row"><span>Member since</span><strong id="joinedDate">—</strong></div>
+        <div class="dashboard-detail-row"><span>Followers</span><strong id="followerCount">—</strong></div>
+        <div class="dashboard-detail-row"><span>Following</span><strong id="followingCount">—</strong></div>
+        <p class="dashboard-bio" id="dashboardBio">Your profile bio will appear here.</p>
+      </article>
+      <article class="dashboard-panel dashboard-shortcuts">
+        <span class="dashboard-kicker">QUICK ACCESS</span>
+        <h3>Continue exploring</h3>
+        <a href="assistant.html"><span>✦</span><span><strong>ASKSPACE AI</strong><small>Continue your AI conversations</small></span><b>→</b></a>
+        <a href="community.html"><span>◎</span><span><strong>Community rooms</strong><small>Join conversations with others</small></span><b>→</b></a>
+        <a href="index.html#questions"><span>?</span><span><strong>Explore questions</strong><small>Ask and answer questions</small></span><b>→</b></a>
+      </article>
+    </section>
+    <p class="dashboard-status" id="dashboardStatus" role="status">Loading dashboard information…</p>
+  </main>
+  <script type="module" src="presence.js"></script>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
