@@ -1,4 +1,4 @@
-const CACHE_NAME = "askspace-shell-v3";
+const CACHE_NAME = "askspace-shell-v4";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -40,6 +40,20 @@ self.addEventListener("fetch", event => {
       }).catch(async () => {
         return (await caches.match(request)) || (await caches.match("/index.html"));
       })
+    );
+    return;
+  }
+
+  const isCodeAsset = /\\.(?:js|css)$/i.test(url.pathname);
+  if (isCodeAsset) {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(async () => (await caches.match(request)) || Response.error())
     );
     return;
   }
