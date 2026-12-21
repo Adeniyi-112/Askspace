@@ -38,6 +38,11 @@ const answerInput = $("answerInput");
 const answerMessage = $("answerMessage");
 const answerSubmit = $("answerSubmit");
 
+const introSignup = $("introSignup");
+const introLogin = $("introLogin");
+if (introSignup) introSignup.addEventListener("click", () => openAuthModal("register"));
+if (introLogin) introLogin.addEventListener("click", () => openAuthModal("login"));
+
 let activeQuestionId = null;
 let authMode = "login";
 let currentUser = null;
@@ -50,10 +55,11 @@ function showModal(modal) {
 }
 function hideModal(modal) {
   modal.classList.remove("active");
+  if (modal === authModal) document.body.classList.remove("auth-open");
   modal.setAttribute("aria-hidden", "true");
   if (!document.querySelector(".modal-overlay.active")) document.body.style.overflow = "";
 }
-function openAuthModal(mode = "login") { setAuthMode(mode); showModal(authModal); }
+function openAuthModal(mode = "login") { document.body.classList.add("auth-open"); setAuthMode(mode); showModal(authModal); }
 function openQuestionModal() {
   questionMessage.textContent = "";
   questionMessage.className = "auth-message";
@@ -170,7 +176,8 @@ function applyAuthGate(user) {
     hideModal(authModal);
   } else {
     document.body.classList.add("auth-locked");
-    openAuthModal("login");
+    document.body.classList.remove("auth-open");
+    hideModal(authModal);
   }
 }
 supabase.auth.onAuthStateChange((_event, session) => applyAuthGate(session?.user || null));
