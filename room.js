@@ -58,7 +58,7 @@ async function sendVoiceMessage(){
  sendVoiceButton.disabled=true;recordButton.disabled=true;setStatus("Uploading your voice message…");
  try{
   const extension=recordedBlob.type.includes("mp4")?"m4a":"webm";
-  const path=roomId+"/"+user.id+"/"+Date.now()+"."+extension;
+  const path=roomId+"/"+user.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+extension;
   const {error:uploadError}=await supabase.storage.from(VOICE_BUCKET).upload(path,recordedBlob,{contentType:recordedBlob.type||"audio/webm",upsert:false});
   if(uploadError)throw uploadError;
   const {data:publicData}=supabase.storage.from(VOICE_BUCKET).getPublicUrl(path);
