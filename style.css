@@ -927,11 +927,18 @@ body.auth-locked .welcome-intro{display:flex}
 .google-auth-btn:disabled { opacity: .68; cursor: wait; transform: none; box-shadow: none; }
 .google-logo { display: block; flex: 0 0 22px; width: 22px; height: 22px; }
 
-/* Voice input for ASKSPACE community room chat */
+
+
+/* ASKSPACE WhatsApp-style voice notes */
 .chat-compose .room-voice-button{min-width:46px;width:46px;padding:0;border:1px solid #dce5f2;border-radius:10px;background:#fff;color:#315fc5;font-size:18px;cursor:pointer}
 .chat-compose .room-voice-button.listening{background:#fff0f0;border-color:#efbcbc;color:#c33;animation:roomVoicePulse 1.2s ease-in-out infinite}
 .chat-compose .room-voice-button:disabled{opacity:.45;cursor:not-allowed}
-.room-voice-option{display:flex;align-items:center;gap:7px;padding:0 16px 13px;color:#78839a;font-size:11px}
-.room-voice-option input{accent-color:#3978f6}
+.chat-compose .send-voice-button{min-width:92px;padding:0 12px;border:0;border-radius:10px;background:#1b9b70;color:#fff;font-size:12px;font-weight:700}
+.chat-compose .send-voice-button[hidden]{display:none}
+.voice-preview{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid #e8edf5}
+.voice-preview[hidden]{display:none}
+.voice-preview audio{width:min(100%,380px);height:38px}
+.discard-voice-button{border:0;background:transparent;color:#c04444;font-size:12px;font-weight:700}
+.chat-voice-audio{display:block;width:min(100%,320px);height:40px;margin-top:5px}
 @keyframes roomVoicePulse{50%{box-shadow:0 0 0 5px rgba(195,51,51,.12)}}
-@media(max-width:620px){.chat-compose .room-voice-button{min-width:42px;width:42px}.room-voice-option{padding-left:12px}}
+@media(max-width:620px){.chat-compose .room-voice-button{min-width:42px;width:42px}.chat-compose .send-voice-button{min-width:78px;padding:0 9px;font-size:11px}.chat-compose{gap:7px}}
