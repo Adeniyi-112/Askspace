@@ -1,37 +1,72 @@
 let deferredInstallPrompt = null;
+const installButtons = () => Array.from(document.querySelectorAll("[data-install-app]"));
+
+function markInstalled() {
+  installButtons().forEach(button => {
+    button.textContent = "ASKSPACE installed";
+    button.disabled = true;
+    button.setAttribute("aria-label", "ASKSPACE is installed");
+  });
+}
 
 function showInstallHelp() {
-  alert("To install ASKSPACE in Chrome:\n\n1. Open the Chrome menu (⋮).\n2. Choose Install app or Add to Home screen.\n3. Confirm Install or Add.");
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS) {
+    alert("To install ASKSPACE on your iPhone or iPad:\n\n1. Open this page in Safari.\n2. Tap Share.\n3. Choose Add to Home Screen.\n4. Tap Add.");
+  } else {
+    alert("To install ASKSPACE in Chrome:\n\n1. Open the browser menu (⋮).\n2. Choose Install app or Add to Home screen.\n3. Confirm Install or Add.");
+  }
 }
 
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   deferredInstallPrompt = event;
+  installButtons().forEach(button => {
+    button.textContent = "Install ASKSPACE app";
+    button.disabled = false;
+  });
 });
 
 document.addEventListener("click", async event => {
-  const button = event.target.closest("[data-install-app]");
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const button = target?.closest("[data-install-app]");
   if (!button) return;
+
   if (!deferredInstallPrompt) {
     showInstallHelp();
     return;
   }
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
+
+  button.disabled = true;
+  try {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice?.outcome === "accepted") {
+      installButtons().forEach(item => item.textContent = "Installing ASKSPACE…");
+    } else {
+      installButtons().forEach(item => item.disabled = false);
+    }
+  } catch (error) {
+    console.error("ASKSPACE install prompt failed:", error);
+    showInstallHelp();
+    installButtons().forEach(item => item.disabled = false);
+  } finally {
+    deferredInstallPrompt = null;
+  }
 });
 
 window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
-  document.querySelectorAll("[data-install-app]").forEach(button => {
-    button.textContent = "ASKSPACE installed";
-    button.disabled = true;
-  });
+  markInstalled();
 });
+
+if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+  markInstalled();
+}
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/service-worker.js")
-      .catch(error => console.error("ASKSPACE offline setup failed:", error));
+      .catch(error => console.error("ASKSPACE service worker registration failed:", error));
   });
 }
