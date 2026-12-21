@@ -32,16 +32,7 @@ function makeAvatar(profile) {
   const avatar = document.createElement("div");
   avatar.className = "thinker-avatar";
   const name = profile.display_name || "ASKSPACE member";
-  if (profile.photo_data) {
-    const img = document.createElement("img");
-    img.src = profile.photo_data;
-    img.alt = "";
-    img.loading = "lazy";
-    img.onerror = () => { avatar.textContent = name.charAt(0).toUpperCase(); };
-    avatar.append(img);
-  } else {
-    avatar.textContent = name.charAt(0).toUpperCase() || "?";
-  }
+  avatar.textContent = name.charAt(0).toUpperCase() || "?";
   return avatar;
 }
 
@@ -114,7 +105,7 @@ async function loadMatches() {
 
   try {
     const [profilesResult, questionsResult] = await Promise.all([
-      supabase.from("profiles").select("id, display_name, username, bio, photo_data").limit(500),
+      supabase.from("profiles").select("id, display_name, username, bio").limit(500),
       supabase.from("questions").select("user_id, topic").not("user_id", "is", null).limit(2000)
     ]);
     if (profilesResult.error) throw profilesResult.error;
