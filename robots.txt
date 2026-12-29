@@ -1,4 +1,38 @@
+# Public discovery rules for ASKSPACE
 User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /notifications.html
+Disallow: /messages.html
+Disallow: /chat.html
+Disallow: /admin
+Disallow: /admin.html
+
+# AI search and answer crawlers: public pages only
+User-agent: GPTBot
+Allow: /
+Disallow: /dashboard.html
+Disallow: /notifications.html
+Disallow: /messages.html
+Disallow: /chat.html
+Disallow: /admin
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bingbot
 Allow: /
 
 Sitemap: https://askspace-blond.vercel.app/sitemap.xml
