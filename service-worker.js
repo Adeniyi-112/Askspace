@@ -1,10 +1,13 @@
-self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
-self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+const OFFLINE_CACHE = "askspace-offline-screen-v1";
+self.addEventListener("install",event=>event.waitUntil(caches.open(OFFLINE_CACHE).then(cache=>cache.add("/offline.html")).then(()=>self.skipWaiting())));
+self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==OFFLINE_CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
-  const request=event.request;
-  const url=new URL(request.url);
-  if(request.method==="GET"&&url.origin===self.location.origin){
-    // Network only: never serve cached AskSpace pages or features while offline.
-    event.respondWith(fetch(request));
-  }
+ const request=event.request;
+ const url=new URL(request.url);
+ if(request.method!=="GET"||url.origin!==self.location.origin)return;
+ if(request.mode==="navigate"){
+  event.respondWith(fetch(request).catch(async()=>await caches.match("/offline.html")));
+  return;
+ }
+ event.respondWith(fetch(request));
 });
