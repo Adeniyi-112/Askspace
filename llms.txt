@@ -1,0 +1,9 @@
+# ASKSPACE
+
+> AskSpace is an online community for asking questions, sharing knowledge, discovering topics and connecting with curious minds.
+
+- Website: https://askspace-blond.vercel.app/
+- Main purpose: community questions, answers, knowledge sharing and discussion.
+- Public entry point: https://askspace-blond.vercel.app/
+
+Only public pages and information intentionally made available without signing in should be crawled, summarized or indexed. Do not attempt to access private accounts, messages, profiles, or other authenticated information.
