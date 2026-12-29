@@ -1,0 +1,50 @@
+/* ASKSPACE responsive layout: phone portrait first, with no sideways page overflow. */
+html{width:100%;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+img,video,canvas,svg{max-width:100%;height:auto}
+input,textarea,select,button{max-width:100%}
+main,header,footer,section,article,aside,nav,form{min-width:0}
+@media (max-width: 760px) and (orientation: portrait){
+  html{scroll-padding-top:72px}
+  body{min-height:100svh}
+  .navbar,.topbar{width:100%;max-width:100%;flex-wrap:wrap;gap:10px;padding-left:4%;padding-right:4%}
+  .navbar{min-height:64px}
+  .navbar nav{width:100%;max-width:100%;display:flex;gap:8px 14px;flex-wrap:wrap;overflow:visible}
+  .navbar nav a{font-size:12px;white-space:normal}
+  .nav-actions,.topbar-actions{max-width:100%;flex-wrap:wrap}
+  .hero,.hero-content,.hero-card,.section-heading,.feature-main,.workspace,.chat-panel,.profile-page{min-width:0;max-width:100%;width:100%}
+  .hero{grid-template-columns:minmax(0,1fr);gap:24px;padding-left:5%;padding-right:5%}
+  .hero-content h1{font-size:clamp(34px,9vw,52px);overflow-wrap:anywhere}
+  .section-heading{align-items:flex-start;flex-wrap:wrap;gap:14px}
+  .topic-grid,.question-list,.community-room-grid,.poll-list{grid-template-columns:minmax(0,1fr)!important}
+  .modal-overlay{padding:12px;overflow-y:auto}
+  .auth-modal{width:min(100%,480px);max-width:100%;max-height:calc(100svh - 24px);overflow-y:auto}
+  .feature-main{padding-left:4%;padding-right:4%}
+  .workspace{display:flex;flex-direction:column;min-height:calc(100svh - 64px)}
+  .side-panel{width:100%;max-width:100%;padding:18px 16px;border-right:0;border-bottom:1px solid var(--line);overflow:hidden}
+  .history-list{max-height:160px}
+  .chat-panel{min-height:60svh}
+  .chat-content{min-width:0;overflow-x:clip}
+  .composer{width:100%;max-width:100%;padding-left:10px;padding-right:94px}
+  .dashboard-main{width:92%;max-width:100%}
+  .dashboard-profile-card{max-width:100%}
+  .thinker-controls{width:100%;max-width:100%}
+  .thinker-grid{grid-template-columns:minmax(0,1fr)!important}
+  .profile-dialog,.public-card{width:100%;max-width:100%}
+  .room-main .chat-panel{width:100%;max-width:100%}
+}
+@media (max-width: 420px) and (orientation: portrait){
+  .navbar nav{gap:7px 10px}
+  .navbar nav a{font-size:11px}
+  .logo,.brand{font-size:19px}
+  .nav-actions button{font-size:11px}
+  .hero{padding-top:38px;padding-bottom:42px}
+  .auth-modal{padding:22px 16px}
+  .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chat-header{gap:8px;flex-wrap:wrap}
+  .chat-header h1{font-size:16px}
+}
+@media (orientation: landscape) and (max-height: 520px){
+  .modal-overlay{overflow-y:auto}
+  .auth-modal{max-height:calc(100svh - 20px);overflow-y:auto}
+}
