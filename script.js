@@ -65,6 +65,14 @@ function openQuestionModal() {
   questionMessage.textContent = "";
   questionMessage.className = "auth-message";
   questionForm.reset();
+  try {
+    const draft = sessionStorage.getItem("askspace_question_draft");
+    if (draft) {
+      questionTitleInput.value = draft.slice(0, 140);
+      questionDetailsInput.value = draft;
+      sessionStorage.removeItem("askspace_question_draft");
+    }
+  } catch {}
   showModal(questionModal);
 }
 closeModal.addEventListener("click", () => { if (currentUser) hideModal(authModal); });
