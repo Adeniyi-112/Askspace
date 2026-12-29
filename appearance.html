@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/online-guard.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a35">
+  <meta name="description" content="Manage your ASKSPACE appearance and theme preferences.">
+  <title>Appearance Settings | ASKSPACE</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/responsive.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/appearance.css">
+</head>
+<body class="feature-page appearance-page">
+  <header class="navbar">
+    <a href="index.html" class="logo">ASK<span>SPACE</span></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="community.html">Community</a>
+      <a href="assistant.html">ASKSPACE AI</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+    <div class="nav-actions"><a class="appearance-back" href="dashboard.html">← Dashboard</a></div>
+  </header>
+  <main class="appearance-main">
+    <a class="appearance-back-mobile" href="dashboard.html">← Back to dashboard</a>
+    <section class="appearance-intro">
+      <span class="eyebrow">PERSONALISE YOUR SPACE</span>
+      <h1>Appearance settings</h1>
+      <p>Choose how ASKSPACE looks. Your selection applies across the entire website.</p>
+    </section>
+    <section class="appearance-section">
+      <div class="appearance-section-heading">
+        <div><span class="appearance-kicker">DISPLAY MODE</span><h2>Choose your theme</h2><p>Switch between a bright workspace and a focused dark interface.</p></div>
+        <span class="appearance-live"><i></i> Applies instantly</span>
+      </div>
+      <div class="appearance-options">
+        <button class="appearance-option" type="button" data-theme-choice="light" aria-pressed="false">
+          <span class="appearance-preview preview-light"><i></i><b></b><em></em><small></small></span>
+          <span class="appearance-option-copy"><strong>Light mode</strong><small>Clean, bright and clear</small></span>
+          <span class="appearance-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="appearance-option" type="button" data-theme-choice="dark" aria-pressed="false">
+          <span class="appearance-preview preview-dark"><i></i><b></b><em></em><small></small></span>
+          <span class="appearance-option-copy"><strong>Dark mode</strong><small>Deep tones, easier on the eyes in dim spaces</small></span>
+          <span class="appearance-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+      <p class="appearance-status" id="appearanceStatus" role="status">Your current theme is being loaded…</p>
+    </section>
+    <section class="appearance-note">
+      <span class="appearance-note-icon">✦</span>
+      <div><strong>Your space, your settings.</strong><p>Your appearance choice is saved on this device and shared across ASKSPACE pages when you browse with the same browser.</p></div>
+    </section>
+  </main>
+  <script src="/appearance.js" defer></script>
+</body>
+</html>
