@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><script src="/online-guard.js" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a35"><meta name="description" content="Create clothing concepts, product graphics, banners, posters and flyers in ASKSPACE Design Studio."><title>Design Studio | ASKSPACE</title><link rel="stylesheet" href="/design-studio.css"><link rel="stylesheet" href="/responsive.css"></head><body>
+<header class="ds-top"><a class="ds-brand" href="/">ASK<span>SPACE</span></a><div><span>CREATIVE WORKSPACE</span><a href="/">← Back to ASKSPACE</a></div></header>
+<main class="ds-shell"><section class="ds-intro"><div><span class="ds-kicker">YOUR IDEAS, YOUR DESIGN</span><h1>Design Studio</h1><p>Create original clothing concepts, product visuals, posters, flyers, banners and social graphics.</p></div><div class="ds-status"><i></i> Editor ready</div></section>
+<section class="ds-layout">
+<aside class="ds-tools">
+<div class="ds-tabs" role="group" aria-label="Design type"><button class="active" data-kind="poster">Poster</button><button data-kind="flyer">Flyer</button><button data-kind="banner">Banner</button><button data-kind="shirt">Clothing</button><button data-kind="product">Product</button></div>
+<div class="ds-field"><label for="designTitle">Main heading</label><input id="designTitle" maxlength="48" value="MAKE YOUR IDEAS MATTER"></div>
+<div class="ds-field"><label for="designSubtitle">Supporting text</label><textarea id="designSubtitle" maxlength="130" rows="3">Create something original. Make it memorable.</textarea></div>
+<div class="ds-field"><label for="designTag">Small label</label><input id="designTag" maxlength="24" value="NEW COLLECTION"></div>
+<div class="ds-two"><div class="ds-field"><label for="bgColor">Background</label><input id="bgColor" type="color" value="#14264b"></div><div class="ds-field"><label for="accentColor">Accent</label><input id="accentColor" type="color" value="#ff9d45"></div></div>
+<div class="ds-field"><label for="textColor">Text colour</label><input id="textColor" type="color" value="#ffffff"></div>
+<div class="ds-field"><label for="uploadImage">Add your image</label><input id="uploadImage" type="file" accept="image/*"><small>Use an image you own or have permission to use.</small></div>
+<div class="ds-field"><label for="fontChoice">Typography</label><select id="fontChoice"><option value="Arial">Modern bold</option><option value="Georgia">Editorial</option><option value="Trebuchet MS">Clean rounded</option></select></div>
+<div class="ds-actions"><button id="downloadDesign">↓ Export PNG</button><button id="resetDesign" class="ds-reset">Reset design</button></div>
+<p class="ds-note" id="dsMessage" role="status">Your design is created in this browser. Export it when ready.</p>
+</aside>
+<section class="ds-preview"><div class="ds-preview-head"><div><strong>Live canvas</strong><small>Changes appear as you edit</small></div><span id="canvasSize">1080 × 1350</span></div><div class="ds-canvas-wrap"><canvas id="designCanvas" width="1080" height="1350" aria-label="Live design preview"></canvas></div><p class="ds-tip">Tip: Try the Clothing template to create a simple T-shirt graphic concept.</p></section>
+</section></main><script src="/design-studio.js"></script></body></html>
