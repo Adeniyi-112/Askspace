@@ -250,7 +250,7 @@ function applyTheme(theme) {
 let savedTheme = "light";
 try { savedTheme = localStorage.getItem("askspace_ai_theme") || "light"; } catch {}
 applyTheme(savedTheme);
-themeToggle.addEventListener("click", () => applyTheme(document.body.classList.contains("dark-theme") ? "light" : "dark"));
+themeToggle.addEventListener("click", () => { window.location.href = "appearance.html"; });
 
 let currentUser = null;
 let currentProfilePhoto = "";
