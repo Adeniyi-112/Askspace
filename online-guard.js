@@ -8,6 +8,14 @@
   mobileMenuScript.src = "/mobile-menu.js";
   mobileMenuScript.defer = true;
   document.head.appendChild(mobileMenuScript);
+  const themeStyles = document.createElement("link");
+  themeStyles.rel = "stylesheet";
+  themeStyles.href = "/theme.css";
+  document.head.appendChild(themeStyles);
+  const themeScript = document.createElement("script");
+  themeScript.src = "/theme-manager.js";
+  themeScript.defer = true;
+  document.head.appendChild(themeScript);
   const style = document.createElement("style");
   style.textContent = `
     #${id}{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:24px;background:#0b1428;color:#fff;font-family:Arial,sans-serif;text-align:center}
