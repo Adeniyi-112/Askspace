@@ -1,5 +1,9 @@
 (() => {
   const id = "askspace-online-guard";
+  const responsiveStyles = document.createElement("link");
+  responsiveStyles.rel = "stylesheet";
+  responsiveStyles.href = "/responsive.css";
+  document.head.appendChild(responsiveStyles);
   const style = document.createElement("style");
   style.textContent = `
     #${id}{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:24px;background:#0b1428;color:#fff;font-family:Arial,sans-serif;text-align:center}
