@@ -6,13 +6,15 @@
 - https://askspace-blond.vercel.app/
 
 ## What ASKSPACE is
-ASKSPACE is a question-and-answer community focused on learning, discussion, useful ideas and knowledge sharing. Visitors can explore the public website and learn about its community features.
+ASKSPACE is a question-and-answer community focused on learning, discussion, useful ideas and knowledge sharing. It also offers creative tools for improving questions and making original visual designs.
 
 ## Main public sections
 - Home: https://askspace-blond.vercel.app/
 - Community: https://askspace-blond.vercel.app/community.html
 - Polls: https://askspace-blond.vercel.app/polls.html
 - ASKSPACE AI: https://askspace-blond.vercel.app/assistant.html
+- AI Question Enhancer: https://askspace-blond.vercel.app/question-enhancer.html
+- Design Studio: https://askspace-blond.vercel.app/design-studio.html
 
 These section links describe site features; access may require signing in. Do not assume their content is publicly accessible.
 
