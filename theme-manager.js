@@ -33,11 +33,7 @@
     button.type = "button";
     button.className = "askspace-theme-button";
     button.setAttribute("data-askspace-theme-toggle", "");
-    button.addEventListener("click", () => {
-      const next = dark() ? "light" : "dark";
-      try { localStorage.setItem(KEY, next); } catch {}
-      apply(next);
-    });
+    button.addEventListener("click", () => { window.location.href = "/appearance.html"; });
     const target = header.querySelector(".nav-actions, .top-actions, .topbar-actions");
     if (target) target.prepend(button);
     else header.appendChild(button);
