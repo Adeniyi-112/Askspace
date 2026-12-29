@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#101a35"/><path d="M256 82c-92 0-166 74-166 166s74 166 166 166 166-74 166-166S348 82 256 82Z" fill="none" stroke="#6f91ff" stroke-width="18"/><path d="m256 153 91 210h-43l-20-49h-58l-20 49h-43l93-210Zm0 67-18 57h37l-19-57Z" fill="#fff"/><circle cx="378" cy="134" r="20" fill="#35c58a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07132f"/><stop offset="1" stop-color="#172c63"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8cecff"/><stop offset=".48" stop-color="#2c9cff"/><stop offset="1" stop-color="#3455e8"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdf69"/><stop offset="1" stop-color="#ff713e"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#bg)"/>
+<circle cx="256" cy="245" r="194" fill="none" stroke="#6d91ff" stroke-opacity=".18" stroke-width="3"/>
+<circle cx="256" cy="245" r="165" fill="none" stroke="#5be2ff" stroke-opacity=".16" stroke-width="2" stroke-dasharray="5 14"/>
+<ellipse cx="300" cy="300" rx="132" ry="100" fill="#ff753d" opacity=".22" filter="url(#shadow)"/>
+<path d="M272 185h104c39 0 70 31 70 70v48c0 39-31 70-70 70h-28l-42 34v-34h-34c-39 0-70-31-70-70v-48c0-39 31-70 70-70Z" fill="url(#orange)" stroke="#ffcf71" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="293" cy="279" r="12" fill="#fff"/><circle cx="342" cy="279" r="12" fill="#fff"/><circle cx="391" cy="279" r="12" fill="#fff"/>
+<path d="M138 105h133c49 0 89 40 89 89v65c0 49-40 89-89 89h-42l-54 45v-45h-37c-49 0-89-40-89-89v-65c0-49 40-89 89-89Z" fill="url(#blue)" stroke="#9eeaff" stroke-width="8" stroke-linejoin="round"/>
+<path d="M204 190c2-32 26-52 61-52 37 0 62 22 62 55 0 25-13 39-39 57-19 13-26 22-26 41" fill="none" stroke="#071b4c" stroke-width="27" stroke-linecap="round"/>
+<circle cx="262" cy="326" r="15" fill="#071b4c"/>
+<path d="M98 380c-25 11-40 29-48 52 34-5 59-18 76-42" fill="none" stroke="#ffb84d" stroke-width="9" stroke-linecap="round"/>
+<path d="M405 108l9 22 22 9-22 9-9 22-9-22-22-9 22-9z" fill="#fff" opacity=".95"/>
+<circle cx="105" cy="144" r="7" fill="#66e5ff"/><circle cx="416" cy="390" r="6" fill="#ffd36b"/>
+</svg>
