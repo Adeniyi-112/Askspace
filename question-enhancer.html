@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<script src="/online-guard.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a35"><meta name="description" content="Improve your questions with ASKSPACE AI before sharing them with the community.">
+<title>AI Question Enhancer | ASKSPACE</title><link rel="stylesheet" href="/question-enhancer.css"><link rel="stylesheet" href="/responsive.css">
+</head><body>
+<header class="qe-top"><a class="qe-brand" href="/">ASK<span>SPACE</span></a><a href="/">← Back to ASKSPACE</a></header>
+<main class="qe-wrap">
+<section class="qe-hero"><span class="qe-kicker">WRITE WITH CLARITY</span><h1>Make your question <em>better.</em></h1><p>Share what you have in mind. ASKSPACE AI can help make it clearer, more focused and easier for the community to answer.</p></section>
+<section class="qe-card">
+<label for="roughQuestion">Your question or rough idea</label>
+<textarea id="roughQuestion" maxlength="1800" placeholder="Example: why does my phone get hot when I play games?"></textarea>
+<div class="qe-meta"><span id="charCount">0 / 1800</span><span>Don't include passwords or private information.</span></div>
+<button id="improveBtn" type="button">✦ Improve my question</button>
+<p id="qeStatus" role="status" aria-live="polite"></p>
+<section id="resultPanel" hidden><div class="qe-result-head"><h2>Improved version</h2><span>READY TO USE</span></div><textarea id="improvedQuestion" aria-label="Improved question"></textarea><div class="qe-actions"><button id="copyBtn" type="button" class="qe-secondary">Copy question</button><button id="useBtn" type="button">Use on ASKSPACE</button></div></section>
+</section>
+<p class="qe-foot">AI suggestions can make mistakes. Review the wording before posting.</p>
+</main><script type="module" src="/question-enhancer.js"></script></body></html>
