@@ -241,7 +241,7 @@ profileForm.addEventListener("submit", async event => {
 function applyTheme(theme) {
   const dark = theme === "dark";
   document.body.classList.toggle("dark-theme", dark);
-  themeToggle.textContent = dark ? "☀ Light" : "☾ Dark";
+  themeToggle.innerHTML = dark ? '<span class="theme-switch-icon" aria-hidden="true">☀</span><span class="theme-switch-copy"><strong>Light mode</strong><small>Switch appearance</small></span>' : '<span class="theme-switch-icon" aria-hidden="true">☾</span><span class="theme-switch-copy"><strong>Dark mode</strong><small>Switch appearance</small></span>';
   themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1120" : "#101a35");
   try { localStorage.setItem("askspace_ai_theme", dark ? "dark" : "light"); } catch {}
